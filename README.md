@@ -50,3 +50,13 @@ python -m http.server 8000
 ## 进度存储说明
 
 游戏进度保存在玩家自己浏览器的 localStorage 里（键名 `codePillars_v1`），不会上传到任何服务器，也不跨设备同步。换浏览器或清缓存会从头开始。若以后要排行榜、存档同步，需要额外加后端服务。
+
+## 自动部署（GitHub + Netlify 已绑定）
+
+本仓库已与 Netlify 站点绑定，推送 main 分支即触发自动发布，无需手动上传文件：
+
+```
+git add -A && git commit -m "说明改了什么" && git push
+```
+
+推送后 Netlify 检测到新提交会自动构建发布，同一网址约几十秒后即为新版。
