@@ -1,0 +1,1107 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>代码光柱 · 计算机知识闯关</title>
+<style>
+/* SECTION: reset */
+*, *::before, *::after { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", "PingFang SC", sans-serif;
+  background: #05070f;
+  color: #e8eefc;
+  min-height: 100vh;
+  overflow-x: hidden;
+  -webkit-tap-highlight-color: transparent;
+}
+button, input { font-family: inherit; }
+
+/* SECTION: starfield background */
+#stars, #stars2 {
+  position: fixed; inset: 0; pointer-events: none; z-index: 0;
+  background-image:
+    radial-gradient(1px 1px at 20% 30%, rgba(255,255,255,.8), transparent 50%),
+    radial-gradient(1px 1px at 70% 60%, rgba(255,255,255,.6), transparent 50%),
+    radial-gradient(1.5px 1.5px at 40% 80%, rgba(255,255,255,.7), transparent 50%),
+    radial-gradient(1px 1px at 85% 20%, rgba(255,255,255,.5), transparent 50%),
+    radial-gradient(1px 1px at 10% 70%, rgba(255,255,255,.55), transparent 50%),
+    radial-gradient(1.5px 1.5px at 55% 15%, rgba(255,255,255,.65), transparent 50%),
+    radial-gradient(1px 1px at 30% 50%, rgba(255,255,255,.45), transparent 50%),
+    radial-gradient(1px 1px at 92% 78%, rgba(255,255,255,.6), transparent 50%);
+  background-repeat: repeat;
+  background-size: 420px 420px;
+  animation: twinkle 6s ease-in-out infinite alternate;
+}
+#stars2 {
+  background-size: 700px 700px;
+  opacity: .55;
+  animation-duration: 9s;
+  animation-direction: alternate-reverse;
+}
+@keyframes twinkle { from { opacity:.35 } to { opacity:.9 } }
+#glow-bg {
+  position: fixed; left: 50%; top: 8%; width: 900px; max-width: 130vw; height: 620px;
+  transform: translateX(-50%);
+  background: radial-gradient(ellipse at center, rgba(58,110,255,.18), transparent 65%);
+  pointer-events: none; z-index: 0;
+}
+
+/* SECTION: shell */
+.wrap { position: relative; z-index: 1; max-width: 1080px; margin: 0 auto; padding: 20px 16px 48px; }
+.screen { display: none; }
+.screen.on { display: block; animation: fadeUp .45s ease both; }
+@keyframes fadeUp { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+
+/* SECTION: topbar */
+.topbar {
+  position: sticky; top: 0; z-index: 20;
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 12px 0 14px;
+  background: linear-gradient(180deg, rgba(5,7,15,.96) 60%, rgba(5,7,15,0));
+  backdrop-filter: blur(6px);
+  flex-wrap: wrap;
+}
+.brand { display: flex; align-items: baseline; gap: 8px; min-width: 0; }
+.brand b { font-size: 19px; letter-spacing: 2px; background: linear-gradient(90deg,#7db4ff,#c6a8ff,#7ef0d0); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.brand span { font-size: 12px; color: #6b7a99; }
+.btn {
+  border: 1px solid rgba(125,180,255,.35); background: rgba(20,28,52,.8); color: #dce7ff;
+  border-radius: 10px; padding: 9px 14px; font-size: 14px; cursor: pointer;
+  transition: .18s transform, .18s background, .18s border-color;
+  min-height: 40px;
+}
+.btn:hover { background: rgba(38,52,92,.95); border-color: rgba(150,200,255,.7); transform: translateY(-1px); }
+.btn.ghost { background: transparent; }
+.btn.primary {
+  border: none; color: #061021; font-weight: 700;
+  background: linear-gradient(135deg,#7db4ff,#a78bfa);
+  box-shadow: 0 8px 26px rgba(90,130,255,.35);
+}
+.btn.primary:hover { filter: brightness(1.08); }
+.btn.mini { padding: 6px 10px; font-size: 13px; min-height: 34px; }
+.btn:disabled { opacity: .4; cursor: not-allowed; transform: none; }
+
+/* SECTION: start screen */
+#screen-start { text-align: center; padding-top: 6vh; }
+.logo-halo {
+  width: 148px; height: 148px; margin: 0 auto 6px; position: relative;
+  display: grid; place-items: center;
+}
+.logo-halo::before {
+  content: ""; position: absolute; inset: 0; border-radius: 50%;
+  background: radial-gradient(circle, rgba(125,180,255,.35), transparent 62%);
+  animation: breathe 3.4s ease-in-out infinite;
+}
+@keyframes breathe { 0%,100% { transform: scale(.9); opacity:.6 } 50% { transform: scale(1.12); opacity:1 } }
+.logo-halo i {
+  position: relative; width: 14px; height: 92px; border-radius: 8px;
+  background: linear-gradient(180deg, #fff, #7db4ff 35%, rgba(125,180,255,0));
+  box-shadow: 0 0 28px 6px rgba(125,180,255,.55);
+  animation: beam 2.6s ease-in-out infinite;
+}
+@keyframes beam { 0%,100% { height: 78px; opacity:.85 } 50% { height: 104px; opacity:1 } }
+h1.title { font-size: clamp(30px, 7vw, 54px); margin: 4px 0 10px; letter-spacing: 6px; }
+p.subtitle { color: #93a3c4; font-size: clamp(14px, 3.4vw, 17px); margin: 0 auto 26px; max-width: 620px; line-height: 1.8; }
+.big-start {
+  font-size: 18px; font-weight: 700; letter-spacing: 4px; padding: 15px 44px; border-radius: 999px;
+  border: none; cursor: pointer; color: #061021;
+  background: linear-gradient(135deg,#7db4ff,#a78bfa 55%,#6ee7c8);
+  box-shadow: 0 12px 40px rgba(110,140,255,.45);
+  animation: floaty 3s ease-in-out infinite;
+}
+.big-start:hover { filter: brightness(1.1); }
+@keyframes floaty { 0%,100% { transform: translateY(0) } 50% { transform: translateY(-4px) } }
+.howto {
+  margin: 34px auto 0; max-width: 720px; text-align: left;
+  display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+}
+.howto div {
+  border: 1px solid rgba(120,150,210,.18); background: rgba(16,22,40,.6);
+  border-radius: 12px; padding: 12px 14px; font-size: 13.5px; color: #a9b8d6; line-height: 1.6;
+}
+.howto b { color: #cfe0ff; display: block; margin-bottom: 3px; font-size: 14px; }
+
+/* SECTION: lobby */
+.lobby-head { text-align: center; margin: 4px 0 20px; }
+.lobby-head h2 { margin: 0 0 6px; font-size: clamp(20px, 4.6vw, 28px); letter-spacing: 3px; }
+.lobby-head p { margin: 0; color: #7f8dab; font-size: 13.5px; }
+.pillars {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(94px, 1fr));
+  gap: clamp(8px, 2.4vw, 20px); align-items: end;
+  padding: 6px 0 0; max-width: 980px; margin: 0 auto;
+}
+.pillar {
+  position: relative; border: none; background: transparent; cursor: pointer; padding: 0;
+  display: flex; flex-direction: column; align-items: center; gap: 6px;
+  min-height: 250px; justify-content: flex-end; color: inherit; font: inherit;
+}
+.pillar .beam {
+  position: relative; width: 20px; height: 168px; border-radius: 10px 10px 4px 4px;
+  background: linear-gradient(180deg, var(--c) 0%, var(--c) 42%, transparent 100%);
+  opacity: .35; transition: .3s;
+}
+.pillar .beam::before {
+  content: ""; position: absolute; left: 50%; top: -9px; width: 30px; height: 30px; transform: translateX(-50%);
+  border-radius: 50%; background: var(--c); box-shadow: 0 0 24px 8px var(--c);
+  opacity: .4; transition: .3s;
+}
+.pillar .beam::after {
+  content: ""; position: absolute; left: 50%; bottom: -14px; transform: translateX(-50%);
+  width: 62px; height: 16px; border-radius: 50%;
+  background: radial-gradient(ellipse at center, var(--c), transparent 70%); opacity: .3; transition: .3s;
+}
+.pillar .nm { font-size: 13.5px; color: #7b89a8; letter-spacing: 1px; transition: .25s; }
+.pillar .idx { font-size: 10.5px; color: #4d5a76; letter-spacing: 2px; }
+.pillar .best { font-size: 12px; letter-spacing: 1px; min-height: 16px; color: #ffd772; }
+.pillar .lockbox {
+  position: absolute; left: 50%; top: 42%; transform: translate(-50%,-50%);
+  width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center;
+  background: rgba(10,14,26,.86); border: 1px solid rgba(150,170,210,.3);
+  font-size: 20px; z-index: 3;
+}
+.pillar.locked { cursor: not-allowed; }
+.pillar.locked .beam { filter: grayscale(1); opacity: .18; height: 132px; }
+.pillar.locked .beam::before { box-shadow: none; opacity: .22; }
+.pillar.unlocked .beam { opacity: .95; animation: pulse 2.8s ease-in-out infinite; }
+.pillar.unlocked .beam::before { opacity: 1; }
+.pillar.unlocked .beam::after { opacity: .55; }
+.pillar.unlocked .nm { color: #e6eeff; }
+.pillar.unlocked:hover .beam { opacity: 1; height: 182px; }
+.pillar.unlocked:hover .beam::before { transform: translateX(-50%) scale(1.18); }
+.pillar.ready .lockbox { background: rgba(255,215,114,.16); border-color: rgba(255,215,114,.5); }
+@keyframes pulse { 0%,100% { opacity: .82 } 50% { opacity: 1 } }
+.lobby-foot { margin-top: 26px; text-align: center; color: #66738f; font-size: 12.5px; line-height: 1.8; }
+.stat-line { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; margin-bottom: 6px; }
+.stat-line span { border: 1px solid rgba(120,150,210,.2); border-radius: 999px; padding: 5px 13px; background: rgba(16,22,40,.6); font-size: 12.5px; color: #9fb0d0; }
+.stat-line b { color: #dfe9ff; }
+
+/* SECTION: quiz */
+.quiz-bar {
+  display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+  padding-bottom: 10px; border-bottom: 1px solid rgba(120,150,210,.16); margin-bottom: 16px;
+}
+.quiz-bar .topic { font-size: 15px; font-weight: 700; letter-spacing: 1px; }
+.quiz-bar .meta { font-size: 12.5px; color: #8494b4; }
+.quiz-bar .spacer { flex: 1 1 auto; }
+.timer {
+  font-variant-numeric: tabular-nums; font-size: 14px; font-weight: 700;
+  padding: 5px 12px; border-radius: 999px; border: 1px solid rgba(125,180,255,.35); color: #bcd4ff;
+  min-width: 74px; text-align: center;
+}
+.timer.warn { color: #ff9c9c; border-color: rgba(255,120,120,.6); animation: blink .6s steps(2) infinite; }
+@keyframes blink { 50% { opacity: .45 } }
+.progress { height: 5px; border-radius: 99px; background: rgba(120,150,210,.16); overflow: hidden; margin-bottom: 18px; }
+.progress i { display: block; height: 100%; width: 0; background: linear-gradient(90deg,#7db4ff,#a78bfa,#6ee7c8); transition: width .35s ease; }
+.card {
+  border: 1px solid rgba(120,150,210,.22); border-radius: 16px; background: rgba(13,19,36,.78);
+  padding: clamp(16px, 3.4vw, 26px);
+}
+.badges { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+.badge { font-size: 11.5px; padding: 3px 10px; border-radius: 999px; border: 1px solid rgba(125,180,255,.32); color: #a8c2ee; }
+.badge.d1 { border-color: rgba(110,231,200,.5); color: #86e6c6; }
+.badge.d2 { border-color: rgba(255,215,114,.5); color: #ffd772; }
+.badge.d3 { border-color: rgba(255,140,140,.55); color: #ff9c9c; }
+.qtext { font-size: clamp(16px, 3.9vw, 20px); line-height: 1.75; margin: 0 0 18px; white-space: pre-wrap; word-break: break-word; }
+.opts { display: grid; gap: 10px; }
+.opt {
+  display: flex; gap: 12px; align-items: flex-start; text-align: left; width: 100%;
+  border: 1px solid rgba(120,150,210,.24); background: rgba(20,28,52,.62); color: #d8e3fb;
+  border-radius: 12px; padding: 12px 14px; font-size: 15px; line-height: 1.6; cursor: pointer;
+  transition: .16s; min-width: 0;
+}
+.opt:hover:not(:disabled) { border-color: rgba(150,200,255,.7); background: rgba(34,46,82,.85); transform: translateX(2px); }
+.opt .key {
+  flex: 0 0 auto; width: 24px; height: 24px; border-radius: 7px; display: grid; place-items: center;
+  font-size: 12.5px; font-weight: 700; background: rgba(125,180,255,.16); color: #9fc3ff;
+}
+.opt .txt { min-width: 0; word-break: break-word; }
+.opt.right { border-color: rgba(110,231,200,.8); background: rgba(24,74,64,.6); }
+.opt.right .key { background: #6ee7c8; color: #06241c; }
+.opt.wrong { border-color: rgba(255,130,130,.8); background: rgba(80,26,32,.55); }
+.opt.wrong .key { background: #ff8a8a; color: #2a0709; }
+.opt:disabled { cursor: default; opacity: .92; }
+.fill { display: flex; gap: 10px; flex-wrap: wrap; }
+.fill input {
+  flex: 1 1 220px; min-width: 0; font-size: 16px; padding: 12px 14px; border-radius: 12px;
+  border: 1px solid rgba(125,180,255,.4); background: rgba(9,14,28,.9); color: #eaf1ff; outline: none;
+}
+.fill input:focus { border-color: #7db4ff; box-shadow: 0 0 0 3px rgba(125,180,255,.16); }
+.fill input.ok { border-color: rgba(110,231,200,.9); }
+.fill input.no { border-color: rgba(255,130,130,.9); }
+.hintline { font-size: 12.5px; color: #6f7d9c; margin-top: 10px; }
+.feedback { margin-top: 18px; border-radius: 14px; padding: 16px; display: none; }
+.feedback.on { display: block; animation: fadeUp .3s ease both; }
+.feedback.ok { border: 1px solid rgba(110,231,200,.5); background: rgba(18,52,48,.55); }
+.feedback.no { border: 1px solid rgba(255,130,130,.5); background: rgba(58,20,26,.5); }
+.feedback .verdict { font-size: 16px; font-weight: 800; letter-spacing: 1px; margin-bottom: 10px; }
+.feedback.ok .verdict { color: #7be9c4; }
+.feedback.no .verdict { color: #ff9f9f; }
+.feedback .row { font-size: 14.5px; line-height: 1.75; margin-bottom: 6px; }
+.feedback .row span { color: #8fa0c2; }
+.feedback .ans { color: #ffe08a; font-weight: 700; }
+.feedback .ex {
+  font-size: 14px; line-height: 1.85; color: #bccbe8; margin-top: 10px; padding-top: 10px;
+  border-top: 1px dashed rgba(150,175,220,.28); white-space: pre-wrap;
+}
+.quiz-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 18px; flex-wrap: wrap; }
+.you-wrong { color: #ff9f9f; }
+
+/* SECTION: result */
+#screen-result .card { text-align: center; }
+.score-ring {
+  width: 158px; height: 158px; margin: 4px auto 14px; border-radius: 50%;
+  display: grid; place-items: center; position: relative;
+  background: conic-gradient(#7db4ff var(--deg, 0deg), rgba(120,150,210,.16) 0);
+}
+.score-ring i {
+  position: absolute; inset: 11px; border-radius: 50%; background: #0b1020; display: grid; place-items: center;
+  font-style: normal; font-size: 30px; font-weight: 800; color: #eaf1ff; letter-spacing: 1px;
+}
+.stars { font-size: 26px; letter-spacing: 6px; color: #ffd772; min-height: 34px; }
+.unlock-tip { margin: 10px auto 4px; max-width: 520px; font-size: 14px; line-height: 1.8; }
+.unlock-tip.good { color: #7be9c4; }
+.unlock-tip.bad { color: #ff9f9f; }
+.review { margin-top: 20px; text-align: left; display: grid; gap: 9px; }
+.review h3 { font-size: 14px; color: #93a3c4; margin: 6px 0 2px; font-weight: 600; letter-spacing: 1px; }
+.rv {
+  display: flex; gap: 10px; align-items: flex-start; border: 1px solid rgba(120,150,210,.18);
+  border-radius: 11px; padding: 10px 12px; background: rgba(12,17,32,.6); font-size: 13.5px; line-height: 1.65;
+}
+.rv .mk { flex: 0 0 auto; width: 22px; height: 22px; border-radius: 6px; display: grid; place-items: center; font-size: 12px; font-weight: 800; }
+.rv.good .mk { background: rgba(110,231,200,.2); color: #7be9c4; }
+.rv.bad .mk { background: rgba(255,130,130,.2); color: #ff9f9f; }
+.rv .b { min-width: 0; }
+.rv .b em { font-style: normal; color: #8fa0c2; }
+.result-actions { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 22px; }
+
+/* SECTION: settings */
+.mask {
+  position: fixed; inset: 0; z-index: 60; background: rgba(3,5,12,.7); backdrop-filter: blur(4px);
+  display: none; align-items: center; justify-content: center; padding: 16px;
+}
+.mask.on { display: flex; animation: fadeUp .2s ease both; }
+.panel {
+  width: 100%; max-width: 460px; max-height: 88vh; overflow-y: auto;
+  border: 1px solid rgba(125,180,255,.32); border-radius: 18px; background: #0a1020;
+  padding: 20px; box-shadow: 0 24px 70px rgba(0,0,0,.6);
+}
+.panel h3 { margin: 0 0 4px; font-size: 17px; letter-spacing: 2px; }
+.panel .sub { color: #6f7d9c; font-size: 12.5px; margin-bottom: 16px; }
+.grp { margin-bottom: 17px; }
+.grp > label { display: block; font-size: 13px; color: #93a3c4; margin-bottom: 8px; letter-spacing: 1px; }
+.seg { display: flex; flex-wrap: wrap; gap: 7px; }
+.seg button {
+  flex: 1 1 auto; min-width: 62px; border: 1px solid rgba(120,150,210,.26); background: rgba(20,28,52,.6);
+  color: #b7c6e4; border-radius: 10px; padding: 9px 10px; font-size: 13.5px; cursor: pointer; transition: .16s;
+}
+.seg button:hover { border-color: rgba(150,200,255,.6); color: #e6eeff; }
+.seg button.sel { background: linear-gradient(135deg,#7db4ff,#a78bfa); color: #061021; font-weight: 700; border-color: transparent; }
+.panel .foot { display: flex; gap: 10px; justify-content: space-between; margin-top: 6px; flex-wrap: wrap; }
+.danger { border-color: rgba(255,130,130,.45) !important; color: #ffabab !important; }
+
+/* SECTION: toast */
+#toast {
+  position: fixed; left: 50%; bottom: 26px; transform: translateX(-50%) translateY(14px);
+  background: rgba(12,18,34,.95); border: 1px solid rgba(125,180,255,.4); color: #dbe7ff;
+  padding: 11px 18px; border-radius: 12px; font-size: 13.5px; z-index: 90; opacity: 0;
+  transition: .3s; pointer-events: none; max-width: 90vw; text-align: center;
+}
+#toast.on { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+/* SECTION: responsive */
+@media (max-width: 560px) {
+  .pillar { min-height: 196px; }
+  .pillar .beam { height: 118px; width: 16px; }
+  .pillar.unlocked:hover .beam { height: 128px; }
+  .pillar .nm { font-size: 12px; }
+  .pillars { grid-template-columns: repeat(5, minmax(0,1fr)); }
+  .brand span { display: none; }
+}
+@media (max-width: 380px) {
+  .pillars { grid-template-columns: repeat(3, minmax(0,1fr)); }
+  .pillar { min-height: 186px; }
+}
+</style>
+</head>
+<body>
+<div id="stars"></div><div id="stars2"></div><div id="glow-bg"></div>
+
+<div class="wrap">
+
+  <!-- SECTION: topbar -->
+  <div class="topbar" id="topbar">
+    <div class="brand"><b>代码光柱</b><span>CODE PILLARS · 计算机知识闯关</span></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button class="btn ghost mini" id="btn-home" style="display:none">大厅</button>
+      <button class="btn mini" id="btn-settings">⚙ 设置</button>
+    </div>
+  </div>
+
+  <!-- SECTION: start screen -->
+  <section class="screen on" id="screen-start">
+    <div class="logo-halo"><i></i></div>
+    <h1 class="title">代码光柱</h1>
+    <p class="subtitle">十道光柱，十块计算机知识版图。点亮第一道 C 语言光柱，答完一轮题目，下一道就会为你解锁。</p>
+    <button class="big-start" id="btn-start">开 始 游 戏</button>
+    <div class="howto">
+      <div><b>① 选择题</b>四个选项，可点选，也可按键盘 1 / 2 / 3 / 4。</div>
+      <div><b>② 填空题</b>用你自己的键盘输入答案，回车提交，支持多种写法。</div>
+      <div><b>③ 答错不慌</b>立刻给出正确答案与逐项解析，错了也是赚到的知识。</div>
+      <div><b>④ 右上角设置</b>题型、难度、限时、每轮题数，随时按你的节奏调。</div>
+    </div>
+  </section>
+
+  <!-- SECTION: lobby screen -->
+  <section class="screen" id="screen-lobby">
+    <div class="lobby-head">
+      <h2>选择光柱</h2>
+      <p>点亮的光柱可以反复挑战，答完一整轮即可解锁下一道。</p>
+    </div>
+    <div class="stat-line" id="lobby-stat"></div>
+    <div class="pillars" id="pillars"></div>
+    <div class="lobby-foot">进度自动保存在本机浏览器中，下次打开继续闯关。</div>
+  </section>
+
+  <!-- SECTION: quiz screen -->
+  <section class="screen" id="screen-quiz">
+    <div class="quiz-bar">
+      <button class="btn mini ghost" id="btn-back">← 退出</button>
+      <div class="topic" id="q-topic">C语言</div>
+      <div class="meta" id="q-meta">第 1 / 10 题 · 答对 0</div>
+      <div class="spacer"></div>
+      <div class="timer" id="q-timer" style="display:none">--</div>
+    </div>
+    <div class="progress"><i id="q-progress"></i></div>
+    <div class="card">
+      <div class="badges" id="q-badges"></div>
+      <p class="qtext" id="q-text"></p>
+      <div class="opts" id="q-opts"></div>
+      <div class="fill" id="q-fill" style="display:none">
+        <input id="q-input" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="用键盘输入答案，回车提交">
+        <button class="btn primary" id="btn-submit">提 交</button>
+      </div>
+      <div class="hintline" id="q-hint">提示：填空题忽略大小写和空格，写关键部分即可。</div>
+      <div class="feedback" id="q-feedback">
+        <div class="verdict" id="fb-verdict"></div>
+        <div class="row"><span>正确答案：</span><b class="ans" id="fb-answer"></b></div>
+        <div class="row" id="fb-yours" style="display:none"><span>你的答案：</span><b class="you-wrong" id="fb-your"></b></div>
+        <div class="ex" id="fb-ex"></div>
+      </div>
+      <div class="quiz-actions">
+        <button class="btn" id="btn-skip">跳过这题</button>
+        <button class="btn primary" id="btn-next" style="display:none">下一题 →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION: result screen -->
+  <section class="screen" id="screen-result">
+    <div class="card">
+      <div class="score-ring" id="r-ring"><i id="r-pct">0%</i></div>
+      <div class="stars" id="r-stars"></div>
+      <div class="meta" id="r-meta" style="color:#8494b4;font-size:13.5px"></div>
+      <div class="unlock-tip" id="r-tip"></div>
+      <div class="review" id="r-review"></div>
+      <div class="result-actions" id="r-actions"></div>
+    </div>
+  </section>
+
+</div>
+
+<!-- SECTION: settings modal -->
+<div class="mask" id="mask">
+  <div class="panel">
+    <h3>游戏设置</h3>
+    <div class="sub">改动会在下一轮 / 下一题生效</div>
+    <div class="grp">
+      <label>题目类型</label>
+      <div class="seg" data-set="type">
+        <button data-v="mix">混合出题</button><button data-v="ch">只做选择题</button><button data-v="blank">只做填空题</button>
+      </div>
+    </div>
+    <div class="grp">
+      <label>题目难度</label>
+      <div class="seg" data-set="diff">
+        <button data-v="0">全部难度</button><button data-v="1">简单</button><button data-v="2">中等</button><button data-v="3">困难</button>
+      </div>
+    </div>
+    <div class="grp">
+      <label>是否限时（单题）</label>
+      <div class="seg" data-set="timer">
+        <button data-v="0">不限时</button><button data-v="15">15 秒</button><button data-v="30">30 秒</button><button data-v="60">60 秒</button>
+      </div>
+    </div>
+    <div class="grp">
+      <label>每轮题数</label>
+      <div class="seg" data-set="count">
+        <button data-v="5">5 题</button><button data-v="10">10 题</button><button data-v="15">15 题</button><button data-v="20">20 题</button>
+      </div>
+    </div>
+    <div class="grp">
+      <label>解析显示</label>
+      <div class="seg" data-set="explain">
+        <button data-v="always">始终显示</button><button data-v="wrong">仅答错时显示</button>
+      </div>
+    </div>
+    <div class="foot">
+      <button class="btn mini danger" id="btn-reset">重置全部进度</button>
+      <button class="btn primary mini" id="btn-close-set">完成</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+/* ============================================================
+   SECTION: 题库数据
+   t: ch 选择题 / blank 填空题   d: 1简单 2中等 3困难
+   ch: o 选项数组, a 正确下标     blank: al 可接受答案集合
+   ex: 解析
+   ============================================================ */
+var BANK = {
+  c: [
+    { t:'ch', d:1, q:'执行 int a = 5; a %= 3; 之后，a 的值是多少？', o:['0','1','2','5'], a:2, ex:'% 是取余运算符。5 ÷ 3 商 1 余 2，所以 a 变成 2。' },
+    { t:'ch', d:1, q:'C 语言中用于格式化输出的标准库函数是？', o:['printf','cout','print()','echo'], a:0, ex:'printf 来自 <stdio.h>。cout 是 C++ 的，print() 是 Python 的，echo 常见于 PHP / Shell。' },
+    { t:'ch', d:1, q:'C 语言中每条语句以什么结尾？', o:['逗号','分号','冒号','什么都不需要'], a:1, ex:'语句以分号 ; 结尾，漏写分号是新手最常见的编译错误之一。' },
+    { t:'ch', d:1, q:'int a[5] 合法的下标范围是？', o:['1 ~ 5','0 ~ 5','0 ~ 4','-1 ~ 3'], a:2, ex:'C 语言数组下标从 0 开始，长度为 5 时合法下标是 0 到 4，访问 a[5] 属于越界。' },
+    { t:'blank', d:1, q:'C 语言源文件的扩展名是 ____（只写字母部分）。', al:['c','.c','C语言'], ex:'源文件后缀为 .c，编译后得到目标文件（Windows 下 .obj / Linux 下 .o），最后链接成可执行文件。' },
+    { t:'blank', d:1, q:'在常见的 32 位与 64 位编译器上，int 通常占 ____ 个字节。', al:['4','4个','4字节','四'], ex:'主流平台上 int 是 4 字节（32 位）。C 标准只保证 int 至少 16 位，实际大小可用 sizeof(int) 打印验证。' },
+    { t:'ch', d:2, q:'表达式 10 / 3 在 C 语言中的结果是？', o:['3','3.33','3.3','4'], a:0, ex:'两个 int 相除结果仍是 int，小数部分被直接截断（不是四舍五入）。想要 3.33 需写成 10.0 / 3 或 (double)10 / 3。' },
+    { t:'ch', d:2, q:'下面哪种情况会造成内存泄漏？', o:['定义了过大的局部数组','malloc 之后忘记 free','数组越界读写','使用 static 局部变量'], a:1, ex:'动态申请的堆内存必须由程序员 free，否则这块内存直到进程结束都不会被归还，就是内存泄漏。越界读写是未定义行为，和泄漏是两码事。' },
+    { t:'ch', d:2, q:'while 与 do…while 最关键的区别是？', o:['执行速度不同','do…while 循环体至少执行一次','while 只能用于数值判断','没有区别'], a:1, ex:'do…while 先执行后判断条件，因此循环体保证至少跑一次；while 先判断，条件一开始就不成立时一次都不执行。' },
+    { t:'ch', d:2, q:'关于 static 修饰的局部变量，说法正确的是？', o:['每次函数调用都重新初始化','生命周期贯穿整个程序运行期，且只初始化一次','可以被其他函数直接访问','存放在栈上'], a:1, ex:'static 局部变量存在静态存储区，生命周期是整个程序，作用域仍局限在该函数内，只在第一次进入时初始化一次。' },
+    { t:'blank', d:2, q:'已知 int a = 3, *p = &a; 则 *p 的值是 ____。', al:['3','三'], ex:'p 存的是 a 的地址，*p 是解引用，取到该地址上的值，也就是 a 的值 3。' },
+    { t:'blank', d:2, q:'C 语言中按字节数分配动态内存的函数名是 ____（不带括号）。', al:['malloc','calloc'], ex:'malloc(size) 按字节申请未初始化内存；calloc(n,size) 会清零；realloc 用于扩容。三者的内存都要 free。' },
+    { t:'ch', d:2, q:'关于 const char *p 与 char * const p，正确的是？', o:['前者指针本身不能改指向','后者指向的内容可以修改','前者内容不可改、指针可改指向；后者相反','两者完全等价'], a:2, ex:'从右往左读：const char *p 是"指向 const char 的指针"，内容只读、指针可换；char * const p 是"指针本身是 const"，指向固定、内容可改。' },
+    { t:'ch', d:3, q:'64 位环境下，char *s = "hello"; printf("%d", sizeof(s)); 输出什么？', o:['5','6','8','1'], a:2, ex:'s 是指针变量，sizeof 得到的是指针本身的大小：64 位为 8 字节。字符串字面量 "hello" 含结尾的 \\0 共占 6 字节，但那要用 sizeof 数组名才能得到。' },
+    { t:'blank', d:3, q:'头文件包含命令以哪个符号开头？____', al:['#','include','#include','＃'], ex:'#include 是预处理指令，# 开头的一律在编译前的预处理阶段处理，分为 <> 系统头和 "" 本地头两种查找方式。' },
+    { t:'ch', d:3, q:'int arr[10]; 对 arr 做 arr++ 会怎样？', o:['指向下一个元素','编译报错，数组名不能作为左值自增','运行时崩溃但可编译','等价于 arr = arr + 1'], a:1, ex:'数组名在表达式中会退化为指向首元素的指针常量，它不是可修改的左值，所以 arr++ 直接编译报错。想让指针移动要用另一个指针变量。' }
+  ],
+  cpp: [
+    { t:'ch', d:1, q:'C++ 中用于标准输出的对象是？', o:['cout','printf()','print','System.out'], a:0, ex:'std::cout 来自 <iostream>，配合 << 使用。printf 是 C 的，print 是 Python 的，System.out 是 Java 的。' },
+    { t:'ch', d:1, q:'C++ 单行注释使用哪种写法？', o:['# 注释','// 注释','<!-- 注释 -->','** 注释 **'], a:1, ex:'// 之后到行尾都是注释，/* */ 是块注释。# 是 Python / Shell 的写法。' },
+    { t:'blank', d:1, q:'C++ 中把数据和操作它们函数打包在一起的基本构造称为 ____（中文）。', al:['类','class','class类'], ex:'类（class）是封装的基本单位，默认成员为 private，可用 public / protected 调整访问级别。' },
+    { t:'ch', d:2, q:'关于构造函数，正确的是？', o:['与类同名且没有返回类型','必须显式写 return 类型','不能被重载','不会被自动调用'], a:0, ex:'构造函数名与类名相同、无返回类型，可以重载多个版本，创建对象时由编译器自动调用。' },
+    { t:'ch', d:2, q:'用 new 创建的单个对象应使用什么释放？', o:['free','delete','delete[]','close'], a:1, ex:'new 对应 delete，new[] 对应 delete[]。free 只能配 malloc，混用是未定义行为。' },
+    { t:'ch', d:2, q:'在同一个作用域内，函数名相同但参数列表不同，这种机制叫？', o:['重写 override','重载 overload','隐藏 hiding','特化 specialization'], a:1, ex:'重载是同一作用域内靠参数列表区分；重写是派生类覆盖基类的虚函数；特化针对模板。' },
+    { t:'blank', d:2, q:'C++ 中声明引用使用的符号是 ____。', al:['&','&符号','ampersand','引用符号'], ex:'int &r = a; 声明 r 是 a 的别名。指针可以为空、可改指向，引用必须在定义时初始化且不可再绑定到别的对象。' },
+    { t:'blank', d:2, q:'C++ 中定义模板使用的关键字是 ____。', al:['template','templates','typename'], ex:'template<typename T> 或 template<class T> 开启模板定义；在模板参数列表里 typename 与 class 通常等价。' },
+    { t:'ch', d:2, q:'关于智能指针 unique_ptr，正确的是？', o:['可以被随意拷贝','独占所有权，只能 move 传递','需要手动 delete','会自动循环引用'], a:1, ex:'unique_ptr 独占资源，拷贝构造被禁用，只能通过 std::move 转移所有权，离开作用域自动释放。需要共享时用 shared_ptr（引用计数）。' },
+    { t:'ch', d:2, q:'要实现运行时的多态（基类指针调用到派生类实现），依赖的机制是？', o:['函数重载','虚函数 + 基类指针/引用','宏定义','命名空间'], a:1, ex:'用 virtual 声明虚函数后，通过基类指针或引用调用会查虚函数表（vtable）在运行时绑定到实际类型；只有对象值传递时才会发生切片、退化为基类版本。' },
+    { t:'ch', d:3, q:'析构函数名前加的符号是？', o:['!','~','-','@'], a:1, ex:'形如 ~Foo()，无参数无返回值，也不能被重载。通过基类指针 delete 派生类对象时，基类析构必须是 virtual，否则派生类析构不会执行。' },
+    { t:'blank', d:3, q:'C++11 中根据初始化表达式自动推导类型的关键字是 ____。', al:['auto','decltype','var'], ex:'auto 从初始化值推导类型；decltype 直接取表达式的类型。注意 auto 会丢掉引用和 const，需要写 auto& 或 const auto。' },
+    { t:'ch', d:3, q:'关于 vector 与 list，正确的是？', o:['list 支持下标随机访问','vector 随机访问 O(1)，list 任意位置插入删除更省','两者内存都非连续','vector 中间插入永远是 O(1)'], a:1, ex:'vector 连续存储，随机访问 O(1)，但中间插入要搬移后续元素 O(n)；list 双向链表，已持有迭代器处插入删除 O(1)，但取第 i 个元素要遍历。' },
+    { t:'ch', d:3, q:'override 关键字的作用是？', o:['强制内联函数','显式声明重写基类虚函数，并由编译器检查签名是否匹配','禁止该函数被重写','声明为静态函数'], a:1, ex:'加了 override 后，如果基类其实没有同名同参的虚函数（比如参数写错、忘了 virtual），编译器会直接报错，避免"自以为重写了其实只是重载"的经典坑。' }
+  ],
+  java: [
+    { t:'ch', d:1, q:'Java 程序的入口方法完整签名是？', o:['public static void main(String[] args)','void main()','public void main(String args)','static int main()'], a:0, ex:'必须是 public、static、返回 void、参数为 String 数组，JVM 才能找到入口。String... args 也可。' },
+    { t:'ch', d:1, q:'Java 源代码编译后产生什么？', o:['机器码','字节码 .class 文件','汇编代码','原生可执行文件'], a:1, ex:'javac 把 .java 编译成 .class 字节码，再由 JVM 加载执行（解释 + JIT 编译），这是 Java "一次编写到处运行"的基础。' },
+    { t:'blank', d:1, q:'Java 中所有类默认的顶层父类是 ____。', al:['object','java.lang.object','object类','object类'], ex:'java.lang.Object 是所有类的根，提供 equals / hashCode / toString / getClass / wait / notify 等方法。' },
+    { t:'blank', d:2, q:'Java 中表示"空引用"的字面量是 ____。', al:['null','none','nil','空'], ex:'null 表示引用不指向任何对象，对它调用方法会抛 NullPointerException。注意 null 不是对象，不能调用成员。' },
+    { t:'ch', d:2, q:'try 结构中，用于捕获异常的关键字是？', o:['catch','except','rescue','throw'], a:0, ex:'Java 用 try-catch-finally（或 try-with-resources）；except 是 Python 的写法。finally 中的代码无论是否异常都会执行。' },
+    { t:'ch', d:2, q:'关于 String，正确的是？', o:['内容可以随时修改','对象不可变，修改会生成新对象','用 == 比较内容最安全','是基本数据类型'], a:1, ex:'String 内部 char/byte 数组被 final 修饰且不提供修改方法，拼接、substring 都会产生新对象。比较内容必须用 equals，== 只比引用。' },
+    { t:'ch', d:2, q:'关于 == 与 equals，正确的是？', o:['两者完全等价','基本类型比值，引用类型 == 比较是否同一对象','equals 一定比 == 快','== 可以比较字符串内容且推荐'], a:1, ex:'== 对基本类型比值、对引用比地址；equals 默认也是地址比较，需要类重写（String、Integer 等都重写成了内容比较）。' },
+    { t:'ch', d:2, q:'ArrayList 与 LinkedList，说法正确的是？', o:['LinkedList 随机访问更快','ArrayList 随机访问快，LinkedList 头部插删更优','两者底层都是数组','ArrayList 中间插入是 O(1)'], a:1, ex:'ArrayList 动态数组，get(i) 为 O(1)、中间插删要搬移；LinkedList 双向链表，头尾插删 O(1) 但按下标访问 O(n)，且每个节点额外占内存。' },
+    { t:'blank', d:2, q:'Java 中修饰符 ____ 修饰的变量一旦赋值就不能再改变。', al:['final','const','staticfinal','final修饰符'], ex:'final 变量不可重新赋值（引用型不可再指向别的对象，但对象内部仍可修改）；final 方法不可被重写，final 类不可被继承。Java 没有 const 关键字。' },
+    { t:'ch', d:2, q:'下列哪个集合是线程安全的？', o:['HashMap','ArrayList','ConcurrentHashMap','HashSet'], a:2, ex:'ConcurrentHashMap 用 CAS 加细粒度同步保证并发安全；HashMap / ArrayList / HashSet 都非线程安全，多线程下可能数据错乱甚至死循环（JDK7 链表成环）。' },
+    { t:'ch', d:3, q:'JDK 8 中，当某个桶的链表长度超过阈值（默认 8）且表长度足够时，会转换成什么结构？', o:['跳表','红黑树','B+ 树','AVL 树'], a:1, ex:'链表转红黑树后，最坏查询从 O(n) 降到 O(log n)。退化阈值是 6，避免在临界值频繁转换。' },
+    { t:'ch', d:3, q:'JVM 运行时数据区中，存放局部变量表和操作数栈的是？', o:['堆','方法区','虚拟机栈','程序计数器'], a:2, ex:'每个线程私有的虚拟机栈由一帧帧栈帧组成，每帧含局部变量表、操作数栈、动态链接、返回地址。对象实例在堆上，类元信息在方法区（JDK8 后为元空间）。' }
+  ],
+  py: [
+    { t:'ch', d:1, q:'Python 如何表示代码块？', o:['花括号 {}','缩进','begin / end 关键字','圆括号'], a:1, ex:'Python 用缩进表示语句块，官方推荐 4 个空格，混用 Tab 和空格会报 IndentationError。' },
+    { t:'ch', d:1, q:'Python 的单行注释符号是？', o:['//','#','--','/* */'], a:1, ex:'# 之后为注释，多行说明常用三个引号包裹的字符串（并非真正的注释语法）。' },
+    { t:'blank', d:1, q:'Python 中获取列表元素个数的内置函数是 ____（不带括号）。', al:['len','len()','length','size'], ex:'len(s) 对字符串、列表、字典等都能用，底层调用对象的 __len__ 方法。' },
+    { t:'ch', d:2, q:'下列哪种 Python 类型是不可变的？', o:['list','dict','tuple','set'], a:2, ex:'tuple、str、int、frozenset 不可变；list、dict、set 可变。不可变类型才能做字典的键。' },
+    { t:'ch', d:2, q:'关于字典的 d.get(k) 方法，正确的是？', o:['键不存在会抛 KeyError','键不存在返回 None 而不报错','只能取整数值','会删除该键'], a:1, ex:'d[k] 遇到不存在的键抛 KeyError；d.get(k) 返回 None 或指定的默认值，d.get(k, 0) 是最常用的安全写法。' },
+    { t:'blank', d:2, q:'表达式 [x*x for x in range(3)] 的值是 ____。', al:['[0,1,4]','[0, 1, 4]','0,1,4','[014]'], ex:'range(3) 产生 0,1,2，平方后为 [0, 1, 4]。range 的终止值取不到，这是最常见的 off-by-one 来源。' },
+    { t:'blank', d:2, q:'Python 中定义匿名函数使用的关键字是 ____。', al:['lambda','def','anon','func'], ex:'lambda x: x + 1 是单表达式匿名函数，只能写一个表达式，多行逻辑请用 def 定义的普通函数。' },
+    { t:'ch', d:2, q:'range(1, 10, 2) 一共生成几个数？', o:['4','5','9','10'], a:1, ex:'从 1 开始、步长 2、不含 10：1, 3, 5, 7, 9 共 5 个。' },
+    { t:'ch', d:2, q:'GIL（全局解释器锁）主要限制了什么？', o:['多进程无法并行','同一进程内多线程无法真正并行执行 Python 字节码','无法读写文件','无法使用网络'], a:1, ex:'CPython 的 GIL 让多线程在 CPU 密集任务上无法并行，此时应改用 multiprocessing 多进程；IO 密集型任务因等待时会释放 GIL，多线程依然有效。' },
+    { t:'ch', d:3, q:'def f(a, b=[]) 这种写法的隐患是？', o:['语法错误','默认列表在函数定义时只创建一次，多次调用会共享同一个列表','每次调用都会新建列表导致变慢','b 必须是元组'], a:1, ex:'默认参数在 def 执行时求值一次并被所有调用共享，第一次 append 的内容下次还在。正确写法是 b=None 后在函数体内 if b is None: b = []。' },
+    { t:'blank', d:3, q:'类中用于初始化实例属性的方法名是 ____。', al:['__init__','init','__init__方法','构造方法'], ex:'__init__ 在实例创建后自动调用，第一个参数约定为 self。它不是真正的构造器，真正创建对象的是 __new__。' },
+    { t:'ch', d:3, q:'要复制一个嵌套列表并完全切断引用，应使用？', o:['b = a','b = a[:]','b = list(a)','b = copy.deepcopy(a)'], a:3, ex:'赋值只是多一个引用；[:] 和 list(a)、a.copy() 都是浅拷贝，内层子对象仍共享。嵌套结构必须用 copy.deepcopy。' }
+  ],
+  ds: [
+    { t:'ch', d:1, q:'栈（Stack）的特点是？', o:['先进先出','后进先出','随机存取','按键值存取'], a:1, ex:'栈是 LIFO，只在栈顶出入；队列是 FIFO。函数调用栈、括号匹配、撤销操作都是栈的典型应用。' },
+    { t:'ch', d:1, q:'队列（Queue）的特点是？', o:['后进先出','先进先出','按优先级出队','只能顺序插入顺序删除'], a:1, ex:'队列是 FIFO，队尾入、队头出。BFS、任务调度缓冲都靠它；优先级队列虽然形式像队列，但出队按优先级，通常用堆实现。' },
+    { t:'ch', d:2, q:'最不适合实现优先队列的结构是？', o:['二叉堆','有序链表','无序数组加遍历取最值','散列表'], a:3, ex:'散列表不维护任何顺序，无法高效取出最值；二叉堆取最值 O(log n) 最优，有序链表头即最值，无序数组需扫描全部。' },
+    { t:'ch', d:2, q:'二叉树的第 k 层（根为第 1 层）最多有多少个结点？', o:['2^k','2^(k-1)','k^2','2k-1'], a:1, ex:'第 1 层 1 个，第 2 层 2 个，第 k 层最多 2^(k-1) 个；前 k 层结点总数最多 2^k - 1。' },
+    { t:'blank', d:2, q:'在长度为 n 的顺序表中间位置插入一个元素，平均需要移动约 ____ 个元素。', al:['n/2','n÷2','n2','n/2个','约n/2','n/2'], ex:'插入位置等概率时平均移动 n/2 个元素，删除同理。所以顺序表适合"频繁查、少量插删"，反过来就该用链表。' },
+    { t:'blank', d:2, q:'在单链表中访问第 i 个元素的时间复杂度是 O(____)。', al:['n','n','o(n)','n','链表长度n'], ex:'链表不支持随机访问，必须从头结点沿 next 走 i-1 步，所以是 O(n)；顺序表则是 O(1)。' },
+    { t:'ch', d:2, q:'图的广度优先搜索（BFS）通常借助哪种结构？', o:['栈','队列','堆','并查集'], a:1, ex:'BFS 用队列保证按层扩展，求无权图最短路正是靠这个性质；DFS 用栈（递归就是隐式栈）。' },
+    { t:'ch', d:2, q:'下列哪种方法不属于散列表的冲突处理？', o:['链地址法','线性探测法','再散列法','二分探测法'], a:3, ex:'处理冲突常见四种：链地址法、线性探测、二次探测、双重散列。没有"二分探测"这种说法，二分是查找有序表用的。' },
+    { t:'ch', d:2, q:'关于循环队列，常用的判满办法是？', o:['用标志位记录队首','牺牲一个存储单元，或额外维护元素个数','永远无法判满','把队尾指针置空'], a:1, ex:'只靠 front 与 rear 两个指针，"空"和"满"的条件会都是 front == rear，因此要么少用一个单元（rear+1 取模等于 front 即满），要么加 count 计数器。' },
+    { t:'ch', d:3, q:'AVL 树中结点的平衡因子取值范围是？', o:['0 或 1','-1、0、1','-2 到 2','任意整数'], a:1, ex:'AVL 要求任一结点左右子树高度差绝对值不超过 1，失衡时通过 LL / RR / LR / RL 旋转恢复，查询插入删除都是 O(log n)。' },
+    { t:'ch', d:3, q:'由 3 个关键字能构造出多少种形态不同的二叉搜索树？', o:['4','5','6','8'], a:1, ex:'n 个不同关键字构成 BST 的形态数是卡特兰数 C(n) = C(2n,n)/(n+1)。n=3 时为 5 种。' },
+    { t:'blank', d:3, q:'n 个结点的完全二叉树的高度是 ⌊log₂n⌋ + ____。', al:['1','一','h1'], ex:'完全二叉树高度为 ⌊log₂n⌋ + 1（按根为第 1 层计），这也是堆能用数组紧凑存储、下标 i 与 2i / 2i+1 直接对应父子关系的原因。' }
+  ],
+  algo: [
+    { t:'ch', d:1, q:'使用二分查找的前提是？', o:['数据量足够大','序列有序且支持随机访问','必须是链表','元素必须唯一'], a:1, ex:'二分要求线性表有序且能 O(1) 定位中间元素，所以链表上二分没有意义（应退化成顺序查找或换结构）。元素可以重复，只是返回的下标不唯一。' },
+    { t:'ch', d:1, q:'下列哪种排序不属于基于比较的排序？', o:['冒泡排序','快速排序','计数排序','归并排序'], a:2, ex:'计数 / 基数 / 桶排序不比较元素大小，直接按位或按值分布，可以突破比较排序 O(n log n) 的下界，代价是额外空间或对数据范围的假设。' },
+    { t:'blank', d:1, q:'冒泡排序的平均时间复杂度是 O(____)。', al:['n2','n^2','n*n','nsquared','n的平方'], ex:'两层循环共比较约 n(n-1)/2 次，最好情况（已有序且带 swapped 提前退出优化）可达 O(n)，但平均与最坏都是 O(n²)。' },
+    { t:'ch', d:2, q:'归并排序相较于快速排序的突出优点是？', o:['不需要额外空间','时间复杂度稳定为 O(n log n)，且是稳定排序','最好情况就是 O(n)','原地排序省内存'], a:1, ex:'归并即使最坏也是 O(n log n) 且稳定，但需要 O(n) 额外空间；快排原地且常数因子小，最坏退化到 O(n²)。"最好的省空间排序"是堆排序。' },
+    { t:'ch', d:2, q:'动态规划与分治的主要区别是？', o:['DP 只能用递归','子问题重叠，DP 保存已解子问题的结果避免重复计算','分治不能求最优解','DP 一定比递归快'], a:1, ex:'分治处理互不相交的子问题；DP 处理重叠子问题，用备忘录或自底向上填表把指数级降到多项式，前提还需满足最优子结构。' },
+    { t:'blank', d:2, q:'归并排序需要额外空间，空间复杂度为 O(____)。', al:['n','logn','nlogn','1'], ex:'归并合并时需要临时数组存放待合并段，空间 O(n)；快速排序原地分区，只需递归栈 O(log n)。' },
+    { t:'ch', d:2, q:'下列哪种排序是稳定排序？', o:['快速排序','堆排序','归并排序','简单选择排序'], a:2, ex:'稳定指相等元素的相对次序不变。稳定的有：插入、冒泡、归并、计数；不稳定的有：快排、堆排、选择排序、希尔排序。' },
+    { t:'blank', d:2, q:'快速排序在极端情况下（如已有序且总取首元素为基准）的时间复杂度是 O(____)。', al:['n2','n^2','n*n','n的平方'], ex:'每次划分极度不均衡时退化成 O(n²)，但平均是 O(n log n)。工程上靠随机化基准或三数取中规避，STL sort 用 introsort 在递归过深时切堆排序兜底。' },
+    { t:'ch', d:3, q:'Dijkstra 算法不能正确处理哪种图？', o:['带正权的有向图','含负权边的图','稀疏图','无向图'], a:1, ex:'Dijkstra 依赖"已确定的最短路径不会被后续更短路径推翻"这一贪心前提，负权边会让它失效；含负权边可用 Bellman-Ford（还能判负环），无负权时可用 SPFA 或 Dijkstra + 势能。' },
+    { t:'ch', d:3, q:'递归式 T(n) = 2T(n/2) + n 的解是？', o:['O(n)','O(n log n)','O(n²)','O(log n)'], a:1, ex:'主定理：a=2, b=2, f(n)=n，n^(log_b a)=n 与 f(n) 同阶，属第二种情形，解为 O(n log n)。归并排序的复杂度正是这个式子。' },
+    { t:'ch', d:3, q:'在未排序数组中找第 k 小元素，平均 O(n) 的算法是？', o:['排序后取下标','快速选择（Quickselect）','堆排序','二分答案'], a:1, ex:'借用快排的划分：每次划完后只递归包含第 k 个位置的那一半，平均 T(n)=T(n/2)+O(n)=O(n)；用 BFPRT 中位数的中位数取基准可得最坏 O(n)。' },
+    { t:'blank', d:3, q:'KMP 失配时靠预先计算的 ____ 数组决定模式串右移多少位。', al:['next','next数组','failure','部分匹配'], ex:'next（失效函数）记录每个前缀的最长相等真前后缀长度，失配时模式串不用回退文本串指针，总复杂度降到 O(n+m)。' }
+  ],
+  os: [
+    { t:'ch', d:1, q:'进程与程序最本质的区别是？', o:['大小不同','进程是程序的一次执行过程，拥有独立资源与状态','程序可以并发','进程只能用 C 语言编写'], a:1, ex:'程序是磁盘上静态的指令集合，进程是运行中的实例，包含程序计数器、寄存器、堆栈、打开文件表等，是资源分配的基本单位。' },
+    { t:'ch', d:1, q:'下列哪个不是进程调度算法？', o:['先来先服务 FCFS','时间片轮转 RR','最短作业优先 SJF','最短路径优先 SPF'], a:3, ex:'SPF（最短路径优先）是 Dijkstra 路由协议，不是进程调度算法。调度算法还包括高响应比优先、多级反馈队列等。' },
+    { t:'blank', d:2, q:'操作系统中资源分配的基本单位是 ____。', al:['进程','process','进程和线程','程序'], ex:'进程是资源分配的基本单位（拥有独立地址空间）；线程是 CPU 调度的基本单位，同一进程内的线程共享地址空间、堆和打开的文件。' },
+    { t:'ch', d:2, q:'线程之间共享的是？', o:['各自的栈','寄存器上下文','同一进程的地址空间与堆','程序计数器'], a:2, ex:'线程私有的是栈、寄存器组、程序计数器和线程本地存储；共享代码段、数据段、堆和文件描述符表，所以线程切换比进程切换轻得多。' },
+    { t:'ch', d:2, q:'页面置换算法 LRU 的含义是？', o:['最近最少被访问的页优先换出','最近最久未使用的页优先换出','随机换出一页','先进先出'], a:1, ex:'LRU 依据局部性原理换出最久没被访问的页，理论效果接近 OPT，可用哈希表 + 双向链表做到 O(1)，但硬件实现成本高（需访问位/计数）。' },
+    { t:'ch', d:2, q:'下列哪个不是死锁的四个必要条件之一？', o:['互斥','请求与保持','可剥夺条件','循环等待'], a:2, ex:'四个必要条件是互斥、请求与保持（持有并等待）、不可剥夺、循环等待，注意第三条是"不可剥夺"。破坏其中任一条件即可预防死锁。' },
+    { t:'blank', d:2, q:'用户程序请求操作系统服务，进入内核态通常通过 ____ 触发。', al:['系统调用','中断','异常','系统调用或中断','syscall','trap'], ex:'进入内核态的三种途径是系统调用（主动陷入）、中断（时钟 / IO 等外部事件）和异常（缺页、除零等）。系统调用是唯一由程序主动发起的。' },
+    { t:'ch', d:3, q:'关于信号量的 P、V 操作，正确的是？', o:['P 释放资源，V 申请资源','P 申请资源（可能阻塞），V 释放资源（可能唤醒等待者）','两者都只用于计时','可以不加锁直接修改'], a:1, ex:'P（wait）把计数减 1，为负则阻塞；V（signal）加 1 并唤醒等待队列。P、V 必须是原子操作，先 P 后 V 配对使用可实现互斥或同步。' },
+    { t:'ch', d:3, q:'虚拟内存得以实现的核心技术是？', o:['高速缓存','请求分页（段）与缺页中断','磁盘 RAID','DMA 传输'], a:1, ex:'靠页表 + 请求调页 + 缺页中断，程序可以只加载部分页面就运行，从而获得比物理内存更大的地址空间，代价是换页会引入缺页开销（抖动）。' },
+    { t:'ch', d:3, q:'会产生外部碎片的是哪种内存管理方式？', o:['固定分区','动态分区（首次适应）','基本分页','基本分段'], a:1, ex:'外部碎片 = 空闲块总量够但太散无法利用，典型出现在动态分区和分段（段长可变）；分页页大小固定只有内部碎片，固定分区也只有内部碎片。' },
+    { t:'blank', d:3, q:'从根目录开始写的路径称为 ____ 路径。', al:['绝对','absolute','绝对路径','根'], ex:'以根目录为起点的是绝对路径（/etc/hosts、C:\\Windows）；相对于当前工作目录的是相对路径（./a.txt、../b）。' },
+    { t:'ch', d:3, q:'实时操作系统最看重的指标是？', o:['吞吐量最大化','任务在截止时间前完成的确定性','内存利用率','兼容更多硬件'], a:1, ex:'实时系统追求可预测的最坏情况响应时间，调度需可判定（如速率单调 RMS、 earliest deadline first EDF），吞吐量反而是次要目标。' }
+  ],
+  net: [
+    { t:'ch', d:1, q:'HTTP 协议默认的端口号是？', o:['21','22','80','443'], a:2, ex:'HTTP 默认 80，HTTPS 443，FTP 21，SSH 22，SMTP 25，MySQL 3306。这些都是 IANA 登记的熟知端口。' },
+    { t:'blank', d:1, q:'HTTPS 默认使用端口 ____。', al:['443','443端口'], ex:'443 端口上跑的是 TLS 加密后的 HTTP，浏览器据此自动做证书校验与密钥协商。' },
+    { t:'ch', d:2, q:'TCP 三次握手的主要目的是？', o:['加密数据','双方确认彼此的发送与接收能力并同步初始序列号','提高传输速率','分配 IP 地址'], a:1, ex:'三次握手让双方各自确认"我能发、你能收"，并同步 ISN。两次不够：服务方无法确认自己发出的 SYN+ACK 是否被对方收到，且历史失效连接会造成资源浪费。' },
+    { t:'ch', d:2, q:'TCP 与 UDP 的区别，正确的是？', o:['TCP 无连接、UDP 可靠','TCP 面向连接可靠有序，UDP 无连接、可能丢包但不必建连','UDP 有重传机制','TCP 没有拥塞控制'], a:1, ex:'TCP 提供可靠、有序、字节流，代价是握手、确认、重传、拥塞控制带来的时延；UDP 报文、开销小、适合直播 / 语音 / DNS / 游戏。' },
+    { t:'blank', d:2, q:'把域名解析成 IP 地址的协议缩写是 ____。', al:['dns','域名解析协议','dns协议'], ex:'DNS 默认用 UDP 53 端口查询，响应被截断或区域传输时改用 TCP 53，解析链路是递归加迭代，并有浏览器 / 系统 / 本地缓存多级缓存。' },
+    { t:'ch', d:2, q:'路由器工作在 OSI 模型的哪一层？', o:['物理层','数据链路层','网络层','传输层'], a:2, ex:'路由器基于 IP 地址在网络层选路转发；交换机主要工作在数据链路层（按 MAC 转发），集线器在物理层，负载均衡 / 网关可到更高层。' },
+    { t:'ch', d:2, q:'HTTP 状态码 404 表示？', o:['服务器内部错误','请求的资源不存在','需要身份认证','请求过于频繁'], a:1, ex:'4xx 是客户端错误：400 参数错、401 未认证、403 无权限、404 找不到、429 请求过多；5xx 才是服务端错误（500 / 502 / 503 / 504）。' },
+    { t:'blank', d:2, q:'IPv6 的地址长度是 ____ 位。', al:['128','128位','128bits'], ex:'IPv6 是 128 位（16 字节），通常写成 8 组 4 位十六进制，地址空间约 3.4×10^38，用于解决 IPv4 32 位地址枯竭。' },
+    { t:'ch', d:2, q:'ARP 协议的作用是？', o:['把域名换成 IP','把 IP 地址解析成 MAC 地址','给主机分配 IP','把 MAC 换成 IP'], a:1, ex:'ARP 在局域网内广播"谁是这个 IP"，拿到对应 MAC 后才能封装帧；反向由 IP 查 MAC 的过程在 IPv6 里改用 NDP。DHCP 才负责分配 IP。' },
+    { t:'ch', d:3, q:'TCP 的滑动窗口机制主要用于？', o:['拥塞控制','流量控制（接收方通告能接收多少）','差错校验','路由选择'], a:1, ex:'接收窗口 rwnd 由接收方在 ACK 中通告，限制发送方未确认数据量，属于流量控制；拥塞窗口 cwnd 由发送方自己按算法调整，两者共同决定实际发送量。' },
+    { t:'ch', d:3, q:'主动关闭连接的一方最后进入 TIME_WAIT，等待时长为？', o:['1 MSL','2 MSL','30 秒固定','1 分钟'], a:1, ex:'2MSL 的意义是保证最后一个 ACK 的丢失能重发、并让本连接的残留报文在网络中消散，之后才能安全复用端口。Linux 可用 tw_reuse 优化。' },
+    { t:'ch', d:3, q:'TCP 拥塞控制的四个阶段是慢启动、拥塞避免、快重传和？', o:['快恢复','超时重传','指数退避','窗口收缩'], a:0, ex:'快重传是收到 3 个重复 ACK 就立即重传该段，快恢复把门限 ssthresh 设为当前窗口一半、拥塞窗口从该门限继续线性增长，避免像超时那样退回 1。' }
+  ],
+  db: [
+    { t:'ch', d:1, q:'SQL 中用于查询数据的关键字是？', o:['SELECT','INSERT','UPDATE','DELETE'], a:0, ex:'SELECT 查、INSERT 增、UPDATE 改、DELETE 删，合称 DML；CREATE / ALTER / DROP 属于 DDL，GRANT / REVOKE 属于 DCL。' },
+    { t:'blank', d:1, q:'SQL 中删除整张表（结构连同数据）使用 ____ 语句。', al:['droptable','drop','drop table','truncate'], ex:'DROP TABLE 连结构一起删且不可回滚；DELETE 只删行、可回滚、较慢；TRUNCATE 快速清空但保留表结构且通常不逐行记日志。' },
+    { t:'ch', d:2, q:'WHERE 与 HAVING 的区别是？', o:['完全等价','WHERE 在分组前过滤行，HAVING 在分组后过滤分组','HAVING 更快','WHERE 不能用函数'], a:1, ex:'执行顺序是 FROM → WHERE → GROUP BY → HAVING → SELECT → ORDER BY。WHERE 里不能出现聚合函数（如 COUNT(*) > 3），要用 HAVING。' },
+    { t:'ch', d:2, q:'关于主键（PRIMARY KEY），正确的是？', o:['允许 NULL','一个表可以有多个主键列名','唯一且不能为 NULL','必须是自增整数'], a:2, ex:'主键 = 唯一 + 非空 + 每表只能有一个（可由多列组成联合主键）。类型不限，但 InnoDB 的主键即聚簇索引，一般推荐短小、单调递增。' },
+    { t:'blank', d:2, q:'SQL 中统计行数的聚合函数是 ____（可带参数写法）。', al:['count','count(*)','count(1)','sum'], ex:'COUNT(*) 统计所有行（含 NULL），COUNT(列) 忽略该列为 NULL 的行。SUM 求和、AVG 求均值、MAX / MIN 取极值。' },
+    { t:'ch', d:2, q:'事务的 ACID 特性中，I 指的是？', o:['完整性 Integrity','隔离性 Isolation','幂等性 Idempotence','不变性 Immutability'], a:1, ex:'A 原子性（全做或全不做）、C 一致性、I 隔离性（并发事务互不干扰）、D 持久性（提交后不丢）。InnoDB 靠 undo log 保证原子性、redo log 保证持久性、MVCC + 锁实现隔离。' },
+    { t:'ch', d:2, q:'INNER JOIN 与 LEFT JOIN 的区别是？', o:['没有区别','LEFT JOIN 会保留左表所有行，右表无匹配时补 NULL','INNER JOIN 保留全部行','LEFT JOIN 只能用于两张表'], a:1, ex:'想找"没有对应订单的用户"这类场景，就用 LEFT JOIN ... WHERE 右表主键 IS NULL。' },
+    { t:'blank', d:2, q:'MySQL InnoDB 索引默认采用的数据结构是 ____。', al:['b+树','b加树','b+','b+tree','b树','b+tree索引'], ex:'B+ 树只有叶子节点存数据、叶子间用双向链表串联，因此区间查询和排序友好，且非叶子节点只存键使树更矮（三四层可支撑千万行）。' },
+    { t:'ch', d:2, q:'关于视图（VIEW），正确的是？', o:['视图会物理复制一份数据','普通视图本身不存数据，只是一条被命名的查询','视图不能用于更新','视图等价于索引'], a:1, ex:'普通视图是虚拟表，每次查询都展开为底层 SQL；物化视图 / 快照才会落盘。视图常用于简化复杂查询和隐藏敏感列。' },
+    { t:'ch', d:3, q:'哪个事务隔离级别能彻底避免幻读？', o:['READ UNCOMMITTED','READ COMMITTED','REPEATABLE READ','SERIALIZABLE'], a:3, ex:'四个级别依次解决脏读、不可重复读、幻读：读未提交 → 读已提交 → 可重复读 → 串行化。InnoDB 默认可重复读，靠 MVCC + 间隙锁在很大程度上解决了幻读。' },
+    { t:'ch', d:3, q:'第三范式（3NF）要求消除的是？', o:['部分依赖','传递依赖','多值依赖','重复行'], a:1, ex:'1NF 保证字段原子性；2NF 消除非主属性对主键的部分依赖；3NF 消除传递依赖；BCNF 进一步要求每个决定因素都含候选键；4NF 处理多值依赖。' },
+    { t:'ch', d:3, q:'下列哪项通常不会导致查询变慢？', o:['WHERE 条件列缺少索引','对索引列做函数运算导致索引失效','回表次数过多','使用预编译语句（PreparedStatement）'], a:3, ex:'预编译语句反而更快：执行计划可复用、减少网络往返，还能防 SQL 注入。索引失效的常见写法还有隐式类型转换、前导模糊 LIKE \'%xx\'、OR 连接非索引列等。' }
+  ],
+  web: [
+    { t:'ch', d:1, q:'HTML 中定义超链接的标签是？', o:['<link>','<a>','<href>','<url>'], a:1, ex:'<a href="..."> 是超链接元素；<link> 放在 head 里引入外部资源（样式表、图标），本身不产生可点击区域。' },
+    { t:'blank', d:1, q:'CSS 中设置文字颜色的属性名是 ____。', al:['color','color属性','文字颜色'], ex:'color 管文字颜色，background-color 管背景色。二者都是简写相关，还有 color-scheme、caret-color 等控制光标颜色。' },
+    { t:'ch', d:2, q:'关于 let / const / var，正确的是？', o:['三者都有块级作用域','let 与 const 是块级作用域，var 是函数作用域','var 有暂时性死区','const 声明的对象内容也不能修改'], a:1, ex:'var 会提升到函数作用域且可重复声明；let / const 有块级作用域和暂时性死区（TDZ）。const 只是绑定不可变，对象内部仍可修改。' },
+    { t:'ch', d:2, q:'标准盒模型（content-box）中，width 不包含？', o:['内容宽度','内边距 padding 和边框 border','外边距 margin','以上都不含'], a:1, ex:'content-box 下 width 只是内容宽度，实际占位 = width + padding + border + margin。设 box-sizing: border-box 后 width 就含 padding 和 border，布局更直观。' },
+    { t:'ch', d:2, q:'DOM 指的是？', o:['一种脚本语言','文档对象模型，浏览器把 HTML 解析成可编程的节点树','数据库管理系统','样式预处理工具'], a:1, ex:'DOM 是浏览器给文档建的对象树，JS 通过它增删改查节点。DOM 是结构与 API 规范，BOM 则管 window、location、navigator 等浏览器对象。' },
+    { t:'blank', d:2, q:'JS 中阻止元素默认行为（如表单提交）的方法是 ____。', al:['preventdefault','e.preventdefault','e.preventdefault()','stoppropagation'], ex:'preventDefault() 阻止默认行为，stopPropagation() 阻止事件继续冒泡，两者作用不同不要混：一个管"浏览器要不要做默认动作"，一个管"事件还要不要往外传"。' },
+    { t:'ch', d:2, q:'localStorage 与 sessionStorage 的区别是？', o:['前者容量更大但会过期','localStorage 长期保留，sessionStorage 标签页会话结束即清除','只有 sessionStorage 能存对象','两者都在关闭浏览器后清空'], a:1, ex:'两者都只能存字符串、容量约 5MB、同源可访问。要自动过期得自己存时间戳，或用 IndexedDB 存大量结构化数据。' },
+    { t:'ch', d:2, q:'flex 布局中主轴方向的默认值是？', o:['column','row','row-reverse','wrap'], a:1, ex:'flex-direction 默认 row（水平方向），换行由 flex-wrap 控制（默认 nowrap）。对齐分别用 justify-content（主轴）和 align-items（交叉轴）。' },
+    { t:'ch', d:2, q:'下列哪个不是 JavaScript 的数据类型？', o:['number','string','boolean','float'], a:3, ex:'JS 基本类型：number（整数小数都是双精度浮点）、string、boolean、null、undefined、symbol、bigint，外加 object。没有单独的 float / int。' },
+    { t:'ch', d:3, q:'addEventListener 第三个参数传 true 表示？', o:['只触发一次','在捕获阶段执行回调','阻止默认行为','使用被动监听提升滚动性能'], a:1, ex:'事件流分捕获（从 window 往下）和冒泡（从目标往上）两阶段，默认在冒泡阶段触发；传 true 或 {capture: true} 则改为捕获阶段。once 管一次性，passive 管性能。' },
+    { t:'ch', d:3, q:'Promise.all 的行为是？', o:['全部完成才 resolve，任一 reject 就整体 reject','取最快完成的那个','返回所有结果含 rejected 状态','必须传入同步函数'], a:0, ex:'Promise.all 是"全成才成"；想要"不因失败中断"用 Promise.allSettled，想要竞速用 Promise.race（含 reject 竞速）或 any（首个成功）。' },
+    { t:'blank', d:2, q:'浏览器中原生的现代网络请求 API 名称是 ____。', al:['fetch','fetch()','xmlhttprequest','xhr'], ex:'fetch 返回 Promise，配合 Response.json() / text() 解析响应体；老的 XMLHttpRequest 仍可用，axios 是对它们的封装（并非浏览器原生 API）。' },
+    { t:'ch', d:3, q:'=== 与 == 的区别是？', o:['完全相同','=== 不做类型转换，类型不同直接为 false','== 更快','=== 只能比较数字'], a:1, ex:'== 会先做隐式转换（如 "1" == 1 为 true），规则里有 null / undefined / NaN 等陷阱；=== 要求类型和值都一致。实践中建议一律用 ===。' }
+  ]
+};
+
+var TOPICS = [
+  { key:'c',    name:'C语言',      tag:'指针 · 内存 · 标准库',    color:'#5aa9ff' },
+  { key:'cpp',  name:'C++',        tag:'类 · 模板 · 智能指针',    color:'#a78bfa' },
+  { key:'java', name:'Java',       tag:'JVM · 集合 · 面向对象',   color:'#fb923c' },
+  { key:'py',   name:'Python',     tag:'语法 · 类型 · 特性',      color:'#facc15' },
+  { key:'ds',   name:'数据结构',   tag:'栈队列 · 树 · 图',        color:'#34d399' },
+  { key:'algo', name:'算法',       tag:'排序 · DP · 复杂度',      color:'#f472b6' },
+  { key:'os',   name:'操作系统',   tag:'进程 · 内存 · 死锁',      color:'#22d3ee' },
+  { key:'net',  name:'计算机网络', tag:'TCP/IP · HTTP · DNS',     color:'#818cf8' },
+  { key:'db',   name:'数据库',     tag:'SQL · 事务 · 索引',       color:'#fb7185' },
+  { key:'web',  name:'Web前端',    tag:'HTML · CSS · JavaScript', color:'#a3e635' }
+];
+
+var DIFF_NAME = { 1:'简单', 2:'中等', 3:'困难' };
+
+/* SECTION: 状态与本地存储 */
+var SAVE_KEY = 'codePillars_v1';
+var state = {
+  unlocked: 0,
+  best: {},          // key -> {stars, pct, right, total}
+  rounds: {},        // key -> 挑战次数
+  cfg: { type:'mix', diff:'0', timer:0, count:10, explain:'always' }
+};
+var round = null;    // 当前一轮：{key, list, i, right, log, t0}
+var timerId = null, timeLeft = 0, answered = false;
+
+function load() {
+  try {
+    var raw = localStorage.getItem(SAVE_KEY);
+    if (!raw) return;
+    var o = JSON.parse(raw);
+    if (o && typeof o === 'object') {
+      if (typeof o.unlocked === 'number') state.unlocked = Math.max(0, Math.min(TOPICS.length - 1, o.unlocked));
+      if (o.best) state.best = o.best;
+      if (o.rounds) state.rounds = o.rounds;
+      if (o.cfg) { for (var k in state.cfg) { if (o.cfg[k] !== undefined) state.cfg[k] = o.cfg[k]; } }
+    }
+  } catch (e) { /* 忽略损坏数据 */ }
+}
+function save() {
+  try { localStorage.setItem(SAVE_KEY, JSON.stringify(state)); } catch (e) {}
+}
+
+/* SECTION: 工具 */
+function $(id) { return document.getElementById(id); }
+function show(id) {
+  var all = document.querySelectorAll('.screen');
+  for (var i = 0; i < all.length; i++) all[i].classList.remove('on');
+  $(id).classList.add('on');
+  $('btn-home').style.display = (id === 'screen-lobby' || id === 'screen-start') ? 'none' : '';
+  window.scrollTo(0, 0);
+}
+var toastTimer = null;
+function toast(msg) {
+  var t = $('toast'); t.textContent = msg; t.classList.add('on');
+  if (toastTimer) clearTimeout(toastTimer);
+  toastTimer = setTimeout(function () { t.classList.remove('on'); }, 2200);
+}
+function pick(arr, n) {
+  var a = arr.slice();
+  for (var i = a.length - 1; i > 0; i--) {
+    var j = Math.floor(Math.random() * (i + 1)); var tmp = a[i]; a[i] = a[j]; a[j] = tmp;
+  }
+  return a.slice(0, Math.min(n, a.length));
+}
+function norm(s) {
+  s = String(s == null ? '' : s).toLowerCase().trim();
+  s = s.replace(/[（）(){}[\]<>"'’‘“”、，,;；:：。.!！?？\s\-_/\\|*~^`]/g, '');
+  if (/^o[a-z0-9]/.test(s) && /^(on|olog|onlogn|on2|ologn)/.test(s)) s = s.slice(1);
+  return s;
+}
+function blankMatch(input, aliases) {
+  var n = norm(input);
+  if (!n) return false;
+  for (var i = 0; i < aliases.length; i++) {
+    var a = norm(aliases[i]);
+    if (!a) continue;
+    if (n === a) return true;
+    if (n.length >= 3 && a.length >= 3 && (n.indexOf(a) >= 0 || a.indexOf(n) >= 0)) return true;
+  }
+  return false;
+}
+function answerText(q) {
+  if (q.t === 'ch') return '（' + 'ABCD'.charAt(q.a) + '）' + q.o[q.a];
+  return q.al[0];
+}
+
+/* SECTION: 大厅渲染 */
+function renderLobby() {
+  var box = $('pillars');
+  box.innerHTML = '';
+  for (var i = 0; i < TOPICS.length; i++) {
+    var tp = TOPICS[i];
+    var open = i <= state.unlocked;
+    var btn = document.createElement('button');
+    btn.className = 'pillar ' + (open ? 'unlocked' : 'locked');
+    btn.style.setProperty('--c', tp.color);
+    btn.setAttribute('data-i', String(i));
+    btn.type = 'button';
+
+    var lock = document.createElement('div');
+    lock.className = 'lockbox';
+    lock.textContent = open ? '▶' : '🔒';
+    if (open) lock.style.display = 'none';
+
+    var beam = document.createElement('div'); beam.className = 'beam';
+    var nm = document.createElement('div'); nm.className = 'nm'; nm.textContent = tp.name;
+    var idx = document.createElement('div'); idx.className = 'idx'; idx.textContent = ('0' + (i + 1)).slice(-2);
+    var best = document.createElement('div'); best.className = 'best';
+    var b = state.best[tp.key];
+    if (open) {
+      best.textContent = b ? (Array(b.stars + 1).join('★') || '—') : '待挑战';
+    } else {
+      best.textContent = ' Lv.' + (i + 1);
+      best.style.color = '#3f4c67';
+    }
+
+    btn.appendChild(lock); btn.appendChild(beam); btn.appendChild(nm);
+    btn.appendChild(idx); btn.appendChild(best);
+    btn.title = tp.name + ' · ' + tp.tag;
+    btn.addEventListener('click', onPillarClick);
+    box.appendChild(btn);
+  }
+  // 统计
+  var st = $('lobby-stat');
+  st.innerHTML = '';
+  var total = 0, stars = 0, done = 0;
+  for (var k = 0; k < TOPICS.length; k++) {
+    var bb = state.best[TOPICS[k].key];
+    if (bb) { total += bb.right; done += bb.total; stars += bb.stars; }
+  }
+  var items = [
+    '已点亮 <b>' + (state.unlocked + 1) + ' / ' + TOPICS.length + '</b> 道',
+    '历史最佳答对 <b>' + total + '</b> 题',
+    '获得星星 <b>' + stars + '</b> ★'
+  ];
+  for (var m = 0; m < items.length; m++) {
+    var sp = document.createElement('span');
+    sp.innerHTML = items[m];
+    st.appendChild(sp);
+  }
+}
+function onPillarClick(e) {
+  var i = Number(e.currentTarget.getAttribute('data-i'));
+  if (i > state.unlocked) {
+    var need = TOPICS[state.unlocked];
+    toast('🔒 「' + TOPICS[i].name + '」还没解锁 · 先答完 ' + need.name + ' 的一轮题目');
+    return;
+  }
+  startRound(TOPICS[i].key);
+}
+
+/* SECTION: 选题 */
+function buildList(key) {
+  var all = BANK[key] || [];
+  var cfg = state.cfg;
+  var need = Number(cfg.count);
+  var pool = all.filter(function (q) {
+    var okType = cfg.type === 'mix' ? true : (q.t === cfg.type);
+    var okDiff = cfg.diff === '0' ? true : (q.d === Number(cfg.diff));
+    return okType && okDiff;
+  });
+  var relaxed = false;
+  if (pool.length < need) {
+    // 放宽难度 → 再放宽题型
+    var p2 = all.filter(function (q) { return cfg.type === 'mix' ? true : (q.t === cfg.type); });
+    if (p2.length >= need) { pool = p2; relaxed = true; }
+    else if (all.length >= need) { pool = all.filter(function (q) { return cfg.diff === '0' ? true : (q.d === Number(cfg.diff)); }); pool = pool.length >= need ? pool : all; relaxed = true; }
+    else { pool = all.slice(); relaxed = true; }
+  }
+  return { list: pick(pool, need), relaxed: relaxed };
+}
+
+/* SECTION: 开始一轮 */
+function startRound(key) {
+  var built = buildList(key);
+  if (!built.list.length) { toast('这个光柱暂时没有题目'); return; }
+  round = { key: key, list: built.list, i: 0, right: 0, log: [], t0: Date.now(), relaxed: built.relaxed };
+  state.rounds[key] = (state.rounds[key] || 0) + 1; save();
+  var tp = null;
+  for (var i = 0; i < TOPICS.length; i++) if (TOPICS[i].key === key) tp = TOPICS[i];
+  $('q-topic').textContent = tp.name + ' · ' + tp.tag;
+  show('screen-quiz');
+  if (built.relaxed) toast('按当前设置题目不足，已自动放宽题型 / 难度');
+  renderQuestion();
+}
+
+/* SECTION: 渲染题目 */
+function renderQuestion() {
+  clearTimer();
+  answered = false;
+  var q = round.list[round.i];
+  var total = round.list.length;
+
+  $('q-meta').textContent = '第 ' + (round.i + 1) + ' / ' + total + ' 题 · 答对 ' + round.right;
+  $('q-progress').style.width = (round.i / total * 100) + '%';
+
+  var bd = $('q-badges'); bd.innerHTML = '';
+  var b1 = document.createElement('span'); b1.className = 'badge';
+  b1.textContent = q.t === 'ch' ? '选择题' : '填空题';
+  var b2 = document.createElement('span'); b2.className = 'badge d' + q.d;
+  b2.textContent = DIFF_NAME[q.d];
+  bd.appendChild(b1); bd.appendChild(b2);
+
+  $('q-text').textContent = q.q;
+
+  var opBox = $('q-opts'), fillBox = $('q-fill');
+  opBox.innerHTML = '';
+  if (q.t === 'ch') {
+    fillBox.style.display = 'none';
+    opBox.style.display = 'grid';
+    $('q-hint').textContent = '提示：可点选，也可按键盘数字 1 ~ ' + q.o.length + ' 作答。';
+    for (var i = 0; i < q.o.length; i++) {
+      var btn = document.createElement('button');
+      btn.className = 'opt'; btn.type = 'button'; btn.setAttribute('data-i', String(i));
+      var key = document.createElement('span'); key.className = 'key'; key.textContent = String(i + 1);
+      var txt = document.createElement('span'); txt.className = 'txt';
+      txt.textContent = 'ABCD'.charAt(i) + '. ' + q.o[i];
+      btn.appendChild(key); btn.appendChild(txt);
+      btn.addEventListener('click', onChoose);
+      opBox.appendChild(btn);
+    }
+  } else {
+    opBox.style.display = 'none';
+    fillBox.style.display = 'flex';
+    $('q-hint').textContent = '提示：忽略大小写、空格与括号，答出关键词即可。';
+    var inp = $('q-input');
+    inp.value = ''; inp.className = ''; inp.disabled = false;
+    inp.placeholder = '用键盘输入答案，回车提交';
+    setTimeout(function () { inp.focus(); }, 60);
+  }
+
+  var fb = $('q-feedback');
+  fb.className = 'feedback'; fb.classList.remove('ok','no');
+  $('fb-verdict').textContent = ''; $('fb-answer').textContent = ''; $('fb-ex').textContent = '';
+  $('fb-yours').style.display = 'none'; $('fb-your').textContent = '';
+  $('btn-next').style.display = 'none';
+  $('btn-skip').style.display = '';
+  $('btn-submit').disabled = false;
+
+  startTimer();
+}
+function onChoose(e) {
+  if (answered) return;
+  submit(Number(e.currentTarget.getAttribute('data-i')));
+}
+
+/* SECTION: 计时 */
+function startTimer() {
+  var sec = Number(state.cfg.timer) || 0;
+  var el = $('q-timer');
+  if (!sec) { el.style.display = 'none'; return; }
+  timeLeft = sec;
+  el.style.display = ''; el.classList.remove('warn');
+  el.textContent = fmt(sec) + ' 后超时';
+  timerId = setInterval(function () {
+    timeLeft--;
+    if (timeLeft <= 5) el.classList.add('warn');
+    el.textContent = fmt(Math.max(0, timeLeft)) + ' 后超时';
+    if (timeLeft <= 0) {
+      clearTimer();
+      if (!answered) { submit(-1, true); }
+    }
+  }, 1000);
+}
+function fmt(s) { return (s < 10 ? '0' : '') + s + ' 秒'; }
+function clearTimer() { if (timerId) { clearInterval(timerId); timerId = null; } }
+
+/* SECTION: 提交答案 */
+function submit(choice, timeout) {
+  if (answered) return;
+  var q = round.list[round.i];
+  var ok = false, yours = '';
+
+  if (q.t === 'ch') {
+    if (timeout) { yours = '未作答（超时）'; }
+    else if (choice === undefined || choice < 0 || choice >= q.o.length) { toast('请先选一个选项'); return; }
+    else { yours = 'ABCD'.charAt(choice) + '. ' + q.o[choice]; ok = (choice === q.a); }
+  } else {
+    var v = $('q-input').value;
+    yours = timeout ? '未作答（超时）' : (v.trim() || '（空白）');
+    ok = timeout ? false : blankMatch(v, q.al);
+  }
+
+  answered = true; clearTimer();
+  round.right += ok ? 1 : 0;
+  round.log.push({ q: q, ok: ok, yours: yours });
+
+  if (q.t === 'ch') {
+    var opts = $('q-opts').querySelectorAll('.opt');
+    for (var i = 0; i < opts.length; i++) {
+      opts[i].disabled = true;
+      var idx = Number(opts[i].getAttribute('data-i'));
+      if (idx === q.a) opts[i].classList.add('right');
+      else if (!ok && choice === idx) opts[i].classList.add('wrong');
+    }
+  } else {
+    var inp = $('q-input');
+    inp.disabled = true; inp.className = ok ? 'ok' : 'no';
+    $('btn-submit').disabled = true;
+  }
+
+  var showEx = state.cfg.explain === 'always' || !ok;
+  var fb = $('q-feedback');
+  $('fb-verdict').textContent = ok ? '✔ 回答正确' : (timeout ? '✘ 时间到' : '✘ 回答错误');
+  $('fb-answer').textContent = answerText(q);
+  if (!ok) { $('fb-yours').style.display = ''; $('fb-your').textContent = yours; }
+  if (showEx) {
+    $('fb-ex').style.display = '';
+    $('fb-ex').textContent = '解析：' + q.ex;
+  } else {
+    $('fb-ex').style.display = 'none';
+  }
+  fb.className = 'feedback on ' + (ok ? 'ok' : 'no');
+
+  $('btn-skip').style.display = 'none';
+  var isLast = round.i >= round.list.length - 1;
+  $('btn-next').style.display = '';
+  $('btn-next').textContent = isLast ? '查看结算 →' : '下一题 →';
+  $('q-progress').style.width = ((round.i + 1) / round.list.length * 100) + '%';
+}
+function nextQuestion() {
+  if (!answered) return;
+  if (round.i >= round.list.length - 1) { finishRound(); return; }
+  round.i++;
+  renderQuestion();
+}
+function skipQuestion() {
+  if (answered) return;
+  submit(undefined, true);
+}
+
+/* SECTION: 结算 */
+function finishRound() {
+  clearTimer();
+  var total = round.list.length, right = round.right;
+  var pct = Math.round(right / total * 100);
+  var stars = pct >= 100 ? 3 : (pct >= 80 ? 2 : (pct >= 60 ? 1 : 0));
+  var secs = Math.round((Date.now() - round.t0) / 1000);
+
+  var key = round.key, idx = -1;
+  for (var i = 0; i < TOPICS.length; i++) if (TOPICS[i].key === key) idx = i;
+  var old = state.best[key];
+  if (!old || stars > old.stars || (stars === old.stars && pct > old.pct)) {
+    state.best[key] = { stars: stars, pct: pct, right: right, total: total };
+  }
+  var unlockedNew = false;
+  if (idx === state.unlocked && idx < TOPICS.length - 1) {
+    state.unlocked = idx + 1; unlockedNew = true;
+  }
+  save();
+
+  $('r-ring').style.setProperty('--deg', (pct * 3.6) + 'deg');
+  $('r-pct').textContent = pct + '%';
+  $('r-stars').textContent = stars ? Array(stars + 1).join('★') : '★ 继续加油';
+  $('r-meta').textContent = '答对 ' + right + ' / ' + total + ' 题 · 用时 ' + Math.floor(secs / 60) + ' 分 ' + (secs % 60) + ' 秒';
+
+  var tip = $('r-tip');
+  if (unlockedNew) {
+    tip.className = 'unlock-tip good';
+    tip.textContent = '🎉 解锁新光柱：' + TOPICS[state.unlocked].name + '（' + TOPICS[state.unlocked].tag + '）';
+  } else if (idx === TOPICS.length - 1) {
+    tip.className = 'unlock-tip good';
+    tip.textContent = '你已经点亮全部十道光柱，可以回头刷满三星。';
+  } else {
+    tip.className = 'unlock-tip bad';
+    tip.textContent = '这道光柱已点亮，随时可以再挑战一次来解锁下一道。';
+  }
+
+  var rv = $('r-review');
+  rv.innerHTML = '';
+  var h = document.createElement('h3'); h.textContent = '逐题回顾';
+  rv.appendChild(h);
+  for (var j = 0; j < round.log.length; j++) {
+    var it = round.log[j];
+    var row = document.createElement('div');
+    row.className = 'rv ' + (it.ok ? 'good' : 'bad');
+    var mk = document.createElement('div'); mk.className = 'mk'; mk.textContent = it.ok ? '√' : '×';
+    var b = document.createElement('div'); b.className = 'b';
+    var t1 = document.createElement('div'); t1.textContent = (j + 1) + '. ' + it.q.q;
+    var t2 = document.createElement('div'); t2.innerHTML = '<em>正确答案：</em>';
+    var v = document.createElement('b'); v.style.color = '#ffe08a'; v.textContent = answerText(it.q);
+    t2.appendChild(v);
+    b.appendChild(t1); b.appendChild(t2);
+    if (!it.ok) {
+      var t3 = document.createElement('div'); t3.innerHTML = '<em>你的答案：</em>';
+      var v3 = document.createElement('b'); v3.className = 'you-wrong'; v3.textContent = it.yours;
+      t3.appendChild(v3); b.appendChild(t3);
+    }
+    row.appendChild(mk); row.appendChild(b);
+    rv.appendChild(row);
+  }
+
+  var acts = $('r-actions');
+  acts.innerHTML = '';
+  var bAgain = document.createElement('button');
+  bAgain.className = 'btn'; bAgain.textContent = '再刷这一关';
+  bAgain.addEventListener('click', function () { startRound(key); });
+  var bLobby = document.createElement('button');
+  bLobby.className = 'btn ghost'; bLobby.textContent = '回大厅';
+  bLobby.addEventListener('click', function () { renderLobby(); show('screen-lobby'); });
+  acts.appendChild(bAgain); acts.appendChild(bLobby);
+  if (unlockedNew) {
+    var bNext = document.createElement('button');
+    bNext.className = 'btn primary'; bNext.textContent = '挑战 ' + TOPICS[idx + 1].name + ' →';
+    bNext.addEventListener('click', function () { startRound(TOPICS[idx + 1].key); });
+    acts.appendChild(bNext);
+  }
+
+  show('screen-result');
+  if (unlockedNew) setTimeout(function () { toast('✨ 新光柱已点亮'); }, 350);
+}
+
+/* SECTION: 设置面板 */
+function renderSettings() {
+  var segs = document.querySelectorAll('.seg');
+  for (var i = 0; i < segs.length; i++) {
+    var name = segs[i].getAttribute('data-set');
+    var bs = segs[i].querySelectorAll('button');
+    for (var j = 0; j < bs.length; j++) {
+      var v = bs[j].getAttribute('data-v');
+      var cur = state.cfg[name];
+      var sel = (name === 'timer' || name === 'count') ? (Number(cur) === Number(v)) : (cur === v);
+      bs[j].classList.toggle('sel', sel);
+    }
+  }
+}
+function openSettings() { renderSettings(); $('mask').classList.add('on'); }
+function closeSettings() { $('mask').classList.remove('on'); }
+
+/* SECTION: 事件绑定 */
+$('btn-start').addEventListener('click', function () { renderLobby(); show('screen-lobby'); });
+$('btn-home').addEventListener('click', function () {
+  clearTimer();
+  if (round && !answered && round.log.length) { toast('本轮未结束，进度不会计入记录'); }
+  round = null; renderLobby(); show('screen-lobby');
+});
+$('btn-back').addEventListener('click', function () {
+  clearTimer(); round = null; renderLobby(); show('screen-lobby');
+});
+$('btn-settings').addEventListener('click', openSettings);
+$('btn-close-set').addEventListener('click', closeSettings);
+$('mask').addEventListener('click', function (e) { if (e.target === $('mask')) closeSettings(); });
+
+var segs = document.querySelectorAll('.seg');
+for (var s = 0; s < segs.length; s++) {
+  segs[s].addEventListener('click', function (e) {
+    var btn = e.target.closest ? e.target.closest('button') : null;
+    if (!btn) return;
+    var name = this.getAttribute('data-set');
+    var v = btn.getAttribute('data-v');
+    state.cfg[name] = (name === 'timer' || name === 'count') ? Number(v) : v;
+    save(); renderSettings();
+    if (round) toast('设置已保存，从下一轮开始完整生效');
+  });
+}
+
+$('btn-reset').addEventListener('click', function () {
+  if (!window.confirm('确定要清空全部闯关进度、星级和设置吗？')) return;
+  state.unlocked = 0; state.best = {}; state.rounds = {};
+  state.cfg = { type:'mix', diff:'0', timer:0, count:10, explain:'always' };
+  save(); renderSettings(); renderLobby();
+  closeSettings();
+  toast('进度已重置，从 C 语言光柱重新开始');
+});
+
+$('btn-submit').addEventListener('click', function () { submit(); });
+$('btn-next').addEventListener('click', nextQuestion);
+$('btn-skip').addEventListener('click', skipQuestion);
+$('q-input').addEventListener('keydown', function (e) {
+  if (e.key === 'Enter') { e.preventDefault(); if (!answered) submit(); }
+});
+
+document.addEventListener('keydown', function (e) {
+  if ($('mask').classList.contains('on')) { if (e.key === 'Escape') closeSettings(); return; }
+  if (!$('screen-quiz').classList.contains('on')) return;
+  if (e.target && e.target.tagName === 'INPUT' && e.key !== 'Escape') return;
+  var q = round ? round.list[round.i] : null;
+  if (!q) return;
+  if (!answered && q.t === 'ch' && /^[1-4]$/.test(e.key)) {
+    var n = Number(e.key) - 1;
+    if (n < q.o.length) submit(n);
+  } else if (answered && (e.key === 'Enter' || e.key === ' ')) {
+    e.preventDefault(); nextQuestion();
+  }
+});
+
+/* SECTION: 启动 */
+load();
+renderLobby();
+show('screen-start');
+</script>
+</body>
+</html>

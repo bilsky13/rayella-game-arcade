@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>QZ 游戏馆 · 我的专属游戏站</title>
+<style>
+*,*::before,*::after{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei","PingFang SC",sans-serif;
+  background:#04060e;color:#e9eefb;min-height:100vh;overflow-x:hidden;
+  -webkit-tap-highlight-color:transparent;
+}
+#st1,#st2{
+  position:fixed;inset:0;pointer-events:none;z-index:0;
+  background-image:
+    radial-gradient(1px 1px at 22% 28%,rgba(255,255,255,.8),transparent 50%),
+    radial-gradient(1.5px 1.5px at 68% 62%,rgba(255,255,255,.6),transparent 50%),
+    radial-gradient(1px 1px at 42% 82%,rgba(255,255,255,.7),transparent 50%),
+    radial-gradient(1px 1px at 86% 18%,rgba(255,255,255,.5),transparent 50%),
+    radial-gradient(1px 1px at 12% 72%,rgba(255,255,255,.55),transparent 50%),
+    radial-gradient(1.5px 1.5px at 56% 12%,rgba(255,255,255,.65),transparent 50%);
+  background-repeat:repeat;background-size:460px 460px;
+  animation:tw 7s ease-in-out infinite alternate;
+}
+#st2{background-size:760px 760px;opacity:.5;animation-duration:11s;animation-direction:alternate-reverse}
+@keyframes tw{from{opacity:.3}to{opacity:.9}}
+.aur{
+  position:fixed;left:50%;top:-22%;width:1100px;max-width:150vw;height:760px;transform:translateX(-50%);
+  background:radial-gradient(ellipse at center,rgba(99,102,241,.2),transparent 62%);
+  pointer-events:none;z-index:0;filter:blur(4px);
+}
+.wrap{position:relative;z-index:1;max-width:1000px;margin:0 auto;padding:26px 18px 60px}
+
+/* hero */
+.hero{text-align:center;padding:6vh 0 4vh}
+.crown{font-size:12px;letter-spacing:6px;color:#7e8db0;margin-bottom:14px}
+h1{
+  font-size:clamp(34px,8.4vw,68px);margin:0;letter-spacing:clamp(2px,1.2vw,10px);line-height:1.12;
+  background:linear-gradient(100deg,#8ab6ff 5%,#c6a8ff 42%,#6ee7c8 78%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  animation:sheen 6s linear infinite;background-size:220% 100%;
+}
+@keyframes sheen{0%{background-position:0 0}100%{background-position:220% 0}}
+.hero p{color:#95a4c4;font-size:clamp(14px,3.4vw,17px);margin:14px auto 0;max-width:600px;line-height:1.85}
+.stats{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:22px}
+.stats span{
+  border:1px solid rgba(126,152,215,.22);background:rgba(15,21,40,.66);border-radius:999px;
+  padding:7px 15px;font-size:12.5px;color:#9fb0d0;
+}
+.stats b{color:#e4edff;font-size:13.5px}
+
+/* section head */
+.sh{display:flex;align-items:baseline;gap:12px;margin:34px 0 14px;flex-wrap:wrap}
+.sh h2{margin:0;font-size:clamp(18px,4.2vw,23px);letter-spacing:3px}
+.sh i{
+  font-style:normal;font-size:11px;letter-spacing:2px;color:#0a0f1e;background:linear-gradient(135deg,#8ab6ff,#a78bfa);
+  border-radius:999px;padding:3px 9px;font-weight:800;
+}
+.sh em{font-style:normal;color:#6c7a99;font-size:12.5px}
+
+/* cards */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(268px,1fr));gap:16px}
+.gcard{
+  position:relative;overflow:hidden;text-align:left;cursor:pointer;
+  border:1px solid rgba(126,152,215,.22);border-radius:18px;background:rgba(12,18,34,.8);
+  padding:0;color:inherit;font:inherit;display:block;width:100%;transition:.22s;text-decoration:none;
+}
+.gcard:hover{transform:translateY(-4px);border-color:var(--c);box-shadow:0 18px 46px rgba(0,0,0,.5)}
+.gcard .thumb{
+  position:relative;height:132px;display:flex;align-items:center;justify-content:center;gap:6px;
+  background:radial-gradient(ellipse at 50% 120%,rgba(138,182,255,.2),transparent 70%),
+             linear-gradient(160deg,rgba(255,255,255,.045),transparent);
+  border-bottom:1px solid rgba(126,152,215,.16);
+}
+.gcard .beam{width:11px;border-radius:7px 7px 3px 3px;background:linear-gradient(180deg,#fff,var(--c) 40%,transparent);
+  box-shadow:0 0 18px 3px var(--c);opacity:.9}
+.gcard .beam:nth-child(1){height:52px;animation:b1 2.4s ease-in-out infinite}
+.gcard .beam:nth-child(2){height:74px;animation:b1 2.4s ease-in-out .3s infinite}
+.gcard .beam:nth-child(3){height:44px;animation:b1 2.4s ease-in-out .6s infinite}
+.gcard .beam:nth-child(4){height:66px;animation:b1 2.4s ease-in-out .9s infinite}
+.gcard .beam:nth-child(5){height:56px;animation:b1 2.4s ease-in-out 1.2s infinite}
+@keyframes b1{0%,100%{transform:scaleY(.86);opacity:.72}50%{transform:scaleY(1.1);opacity:1}}
+.gcard .no{position:absolute;top:11px;left:14px;font-size:11px;letter-spacing:2px;color:#8494b6}
+.gcard .bd{padding:15px 16px 17px}
+.gcard h3{margin:0 0 6px;font-size:19px;letter-spacing:1.5px}
+.gcard .ds{color:#93a3c4;font-size:13px;line-height:1.7;min-height:44px}
+.gcard .tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.gcard .tags span{font-size:11px;border:1px solid rgba(126,152,215,.24);border-radius:6px;padding:2px 7px;color:#94a5c8}
+.gcard .go{
+  margin-top:14px;display:flex;align-items:center;justify-content:space-between;gap:8px;
+  font-size:13.5px;font-weight:700;color:var(--c);letter-spacing:1px;
+}
+.gcard .go u{text-decoration:none;font-size:12px;color:#7f8fb2;font-weight:400}
+.gcard.soon{cursor:default;opacity:.62;border-style:dashed}
+.gcard.soon:hover{transform:none;box-shadow:none;border-color:rgba(126,152,215,.3)}
+.gcard.soon .thumb{filter:grayscale(1);opacity:.5}
+.gcard.soon .go{color:#67749a}
+.badge-new{
+  position:absolute;top:11px;right:12px;font-size:10.5px;letter-spacing:1px;font-weight:800;
+  background:rgba(110,231,200,.16);border:1px solid rgba(110,231,200,.45);color:#7be9c4;border-radius:999px;padding:2px 8px;
+}
+.frame-wrap{position:relative;height:44px;margin-top:12px;display:flex;align-items:center;gap:8px}
+.frame-wrap input{
+  flex:1;min-width:0;font-size:12.5px;padding:8px 10px;border-radius:9px;border:1px solid rgba(126,152,215,.3);
+  background:rgba(6,10,22,.9);color:#cfdaf5;outline:none;font-family:ui-monospace,Consolas,monospace;
+}
+.frame-wrap button{
+  border:1px solid rgba(126,152,215,.34);background:rgba(22,30,54,.9);color:#cfe0ff;border-radius:9px;
+  padding:8px 11px;font-size:12.5px;cursor:pointer;white-space:nowrap;
+}
+.frame-wrap button:hover{border-color:#8ab6ff;color:#fff}
+
+/* hosting */
+.host{border:1px solid rgba(126,152,215,.22);border-radius:18px;background:rgba(12,18,34,.8);padding:20px}
+.host ol{margin:0;padding-left:20px;line-height:1.95;color:#a9b8d6;font-size:14px}
+.host ol b{color:#dfe9ff}
+.host .tip{margin-top:14px;font-size:13px;color:#7f8fb2;line-height:1.8;border-top:1px dashed rgba(126,152,215,.24);padding-top:12px}
+.host .tip b{color:#ffd772}
+.btn{
+  border:1px solid rgba(126,152,215,.34);background:rgba(20,28,52,.86);color:#dfe9ff;border-radius:11px;
+  padding:10px 15px;font-size:14px;cursor:pointer;transition:.18s;
+}
+.btn:hover{background:rgba(36,50,88,.95);border-color:#8ab6ff;transform:translateY(-1px)}
+.btn.p{border:none;color:#06101f;font-weight:800;background:linear-gradient(135deg,#8ab6ff,#a78bfa)}
+#toast{
+  position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(14px);
+  background:rgba(12,18,34,.96);border:1px solid rgba(138,182,255,.42);color:#dbe7ff;
+  padding:11px 18px;border-radius:12px;font-size:13.5px;z-index:90;opacity:0;transition:.3s;pointer-events:none;max-width:90vw;text-align:center;
+}
+#toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+footer{margin-top:34px;text-align:center;color:#55627e;font-size:12px;letter-spacing:1px;line-height:1.9}
+@media (max-width:560px){.hero{padding:4vh 0 2vh}.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div id="st1"></div><div id="st2"></div><div class="aur"></div>
+
+<div class="wrap">
+  <div class="hero">
+    <div class="crown">PERSONAL GAME ARCADE</div>
+    <h1>QZ 游戏馆</h1>
+    <p>这里收录为我一个人做的网页游戏。点开即玩，进度记在自己的浏览器里。</p>
+    <div class="stats" id="stats"></div>
+  </div>
+
+  <div class="sh">
+    <h2>游戏列表</h2><i id="cnt">0</i><em id="hint">点击卡片立即开始</em>
+  </div>
+  <div class="grid" id="grid"></div>
+
+  <div class="sh" style="margin-top:40px"><h2>把它变成真正的网址</h2></div>
+  <div class="host">
+    <ol id="steps"></ol>
+    <div class="tip">
+      <b>提示</b>：整个站点就是一个文件夹，不依赖数据库和后端，任何静态托管都能跑。想要属于自己的域名（例如 <b>qz-games.pages.dev</b> 或自己买的 <b>xxx.com</b>），把域名告诉我，我可以帮你写好配置。
+    </div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:16px">
+      <button class="btn p" id="btn-url">复制当前网址</button>
+      <button class="btn" id="btn-full">全屏模式打开</button>
+    </div>
+  </div>
+
+  <footer>QZ GAME ARCADE · 由 千问Go! 打造 · 本页面为纯前端单文件站点</footer>
+</div>
+
+<div id="toast"></div>
+
+<script>
+/* ============ 游戏清单：以后新增游戏只要往这里加一行 ============ */
+var GAMES = [
+  {
+    file:'代码光柱.html',
+    name:'代码光柱',
+    desc:'十道光柱对应十块计算机知识版图。选择题 + 填空题键盘作答，答错给解析，答完一轮解锁下一道光柱。',
+    tags:['C语言','数据结构','算法','操作系统','网络','数据库','前端'],
+    status:'ready',
+    color:'#8ab6ff'
+  },
+  {
+    file:'', name:'敬请期待', desc:'下一款游戏做好了就出现在这里，不需要改动任何代码结构。',
+    tags:['占位'], status:'soon', color:'#5d6a8c'
+  }
+];
+
+function $(i){return document.getElementById(i)}
+var tt=null;
+function toast(m){var t=$('toast');t.textContent=m;t.classList.add('on');if(tt)clearTimeout(tt);tt=setTimeout(function(){t.classList.remove('on')},2200)}
+
+var grid=$('grid'), ready=0;
+for(var i=0;i<GAMES.length;i++){
+  (function(g,idx){
+    var el=document.createElement(g.status==='ready'?'a':'div');
+    if(g.status==='ready'){el.href=g.file;el.target='_blank';el.rel='noopener'}
+    el.className='gcard'+(g.status==='ready'?'':' soon');
+    el.style.setProperty('--c',g.color);
+    var th='<div class="thumb"><span class="no">'+(idx+1<10?'0':'')+(idx+1)+'</span>'+
+      '<i class="beam"></i><i class="beam"></i><i class="beam"></i><i class="beam"></i><i class="beam"></i>'+
+      (g.status==='ready'?'<span class="badge-new">已上线</span>':'')+'</div>';
+    var tg='';for(var k=0;k<g.tags.length;k++){tg+='<span>'+g.tags[k]+'</span>'}
+    el.innerHTML=th+'<div class="bd"><h3>'+g.name+'</h3><div class="ds">'+g.desc+
+      '</div><div class="tags">'+tg+'</div>'+
+      '<div class="go">'+(g.status==='ready'?'▶ 立即开始':'🔒 制作中')+'<u>'+(g.file?g.file:'—')+'</u></div></div>';
+    if(g.status==='ready'){
+      ready++;
+    } else {
+      el.addEventListener('click',function(){toast('这款还在路上，做好了自动出现在这里')});
+    }
+    grid.appendChild(el);
+  })(GAMES[i],i);
+}
+$('cnt').textContent=ready+' 款可玩';
+$('stats').innerHTML='<span>已收录 <b>'+GAMES.length+'</b> 个项目</span><span>可玩 <b>'+ready+'</b> 款</span><span>纯前端 · 无需安装</span>';
+
+/* 部署说明 */
+$('steps').innerHTML=
+ '<li><b>本地随时玩</b>：双击本站点的 index.html 即可，或右键"在游戏中用浏览器打开"。</li>'+
+ '<li><b>同一 WiFi 下手机也能玩</b>：在项目目录里运行 <b>python -m http.server 8000</b>，手机访问 <b>http://电脑IP:8000</b>。</li>'+
+ '<li><b>发布成公网网址</b>：把这个文件夹拖进 <b>Netlify Drop</b> 或连上 <b>GitHub Pages / Cloudflare Pages / Vercel</b>，几分钟就得到一个全球可访问的网址，免费且无需服务器。</li>'+
+ '<li><b>绑定专属域名</b>：在任何域名商买一个 <b>.com / .fun / .game</b> 域名，指向托管平台即可，之后所有人都能用你的名字访问。</li>';
+
+$('btn-url').addEventListener('click',function(){
+  var u=location.href;
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(u).then(function(){toast('网址已复制：'+u)},function(){toast('当前网址：'+u)})}
+  else toast('当前网址：'+u);
+});
+$('btn-full').addEventListener('click',function(){
+  var d=document.documentElement;
+  if(d.requestFullscreen){d.requestFullscreen().catch(function(){toast('浏览器不允许自动全屏')})}
+  else toast('请用浏览器的全屏按钮（F11）');
+});
+</script>
+</body>
+</html>
